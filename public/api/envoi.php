@@ -95,7 +95,7 @@ $permises = $cfg['origines'] ?? [];
 if ($origine !== '' && in_array($origine, $permises, true)) {
     header('Access-Control-Allow-Origin: ' . $origine);
     header('Vary: Origin');
-    header('Access-Control-Allow-Headers: Content-Type, X-HF-Cle, Authorization');
+    header('Access-Control-Allow-Headers: Content-Type, X-HF-Cle, X-HF-Jeton, Authorization');
     header('Access-Control-Allow-Methods: POST, OPTIONS');
     header('Access-Control-Max-Age: 86400');
 }
@@ -104,11 +104,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') repond(405, ['ok' => false, '
 if ($origine !== '' && !in_array($origine, $permises, true)) repond(403, ['ok' => false, 'erreur' => 'Origine non autorisée.']);
 
 /* ---- Qui envoie ? ---- */
-$auth = $_SERVER['HTTP_AUTHORIZATION'] ?? ($_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
-if ($auth === '' && function_exists('getallheaders')) {
-    foreach (getallheaders() as $k => $v) { if (strcasecmp((string)$k, 'Authorization') === 0) { $auth = (string)$v; break; } }
+/* La preuve de connexion arrive dans l'en-tête X-HF-Jeton (l'en-tête « Authorization » est souvent retiré par l'hébergeur
+   avant d'atteindre le script ; il est lu en secours s'il arrive). */
+$jeton = trim((string)($_SERVER['HTTP_X_HF_JETON'] ?? ''));
+if ($jeton === '') {
+    $auth = $_SERVER['HTTP_AUTHORIZATION'] ?? ($_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
+    $jeton = is_string($auth) && stripos($auth, 'Bearer ') === 0 ? trim(substr($auth, 7)) : '';
 }
-$jeton = is_string($auth) && stripos($auth, 'Bearer ') === 0 ? trim(substr($auth, 7)) : '';
 /* Ancienne méthode (clé commune) : tolérée jusqu'à la date limite, le temps que tous les postes soient à jour. */
 $cle = $_SERVER['HTTP_X_HF_CLE'] ?? '';
 $attendue = (string)($cfg['cle'] ?? '');
