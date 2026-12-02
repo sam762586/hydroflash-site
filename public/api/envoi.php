@@ -17,6 +17,14 @@ require __DIR__ . '/lib/SMTP.php';
 const MAX_PJ    = 8388608;   // 8 Mo de pièce jointe
 const MAX_CORPS = 20000;     // 20 000 caractères de message
 
+/* Qui a le droit d'envoyer : toute personne connectée au logiciel ET toujours inscrite dans sa liste d'accès.
+   Le logiciel joint à chaque demande la preuve de connexion du compte (jeton à durée courte) ; ce script la présente
+   à la base du logiciel, qui répond oui ou non. Retirer une adresse dans le logiciel coupe donc aussi l'envoi d'e-mails. */
+const PROJET_LOGICIEL = 'hydroflash-devis';
+/* Avant cette date, les postes pas encore mis à jour (qui n'envoient que l'ancienne clé commune) restent acceptés.
+   Ensuite, la clé seule ne suffit plus. */
+const CLE_SEULE_JUSQUAU = '2026-12-15';
+
 function repond(int $code, array $data): never {
     http_response_code($code);
     header('Content-Type: application/json; charset=utf-8');
@@ -35,6 +43,50 @@ function config(): array {
     repond(500, ['ok' => false, 'erreur' => 'Configuration absente : dépose config-mail.php hors du site.']);
 }
 
+/** Décode la partie lisible d'un jeton (sans rien conclure de sa validité : c'est la base qui tranche). */
+function contenuJeton(string $jeton): ?array {
+    $p = explode('.', $jeton);
+    if (count($p) !== 3) return null;
+    $j = base64_decode(strtr($p[1], '-_', '+/') . str_repeat('=', (4 - strlen($p[1]) % 4) % 4), true);
+    $d = $j === false ? null : json_decode($j, true);
+    return is_array($d) ? $d : null;
+}
+
+/** Appel HTTPS simple (cURL si disponible, sinon flux PHP). Renvoie le code HTTP, ou 0 si la base est injoignable. */
+function codeHttp(string $url, string $jeton): int {
+    $entetes = ['Authorization: Bearer ' . $jeton, 'Accept: application/json'];
+    if (function_exists('curl_init')) {
+        $c = curl_init($url);
+        curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HTTPHEADER => $entetes, CURLOPT_TIMEOUT => 8, CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_FOLLOWLOCATION => false]);
+        curl_exec($c);
+        $code = (int)curl_getinfo($c, CURLINFO_RESPONSE_CODE);
+        curl_close($c);
+        return $code;
+    }
+    $ctx = stream_context_create(['http' => ['method' => 'GET', 'header' => implode("\r\n", $entetes), 'timeout' => 8, 'ignore_errors' => true]]);
+    $r = @file_get_contents($url, false, $ctx);
+    if ($r === false || empty($http_response_header[0])) return 0;
+    return preg_match('#^HTTP/\S+\s+(\d{3})#', $http_response_header[0], $m) ? (int)$m[1] : 0;
+}
+
+/**
+ * Le compte qui présente ce jeton est-il autorisé dans le logiciel ?
+ * Renvoie [code, adresse] : 200 = oui ; 401 = jeton illisible ou périmé ; 403 = compte plus autorisé ; 503 = base injoignable.
+ */
+function compteAutorise(string $jeton, array $cfg): array {
+    if ($jeton === '' || strlen($jeton) > 4096 || !preg_match('/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*$/', $jeton)) return [401, ''];
+    $d = contenuJeton($jeton);
+    $projet = (string)($cfg['projet_logiciel'] ?? PROJET_LOGICIEL);
+    if (!$d || ($d['aud'] ?? '') !== $projet || (int)($d['exp'] ?? 0) < time() - 60) return [401, ''];
+    $email = strtolower((string)($d['email'] ?? ''));
+    $base = rtrim((string)($cfg['base_logiciel'] ?? 'https://firestore.googleapis.com'), '/');
+    $code = codeHttp($base . '/v1/projects/' . rawurlencode($projet) . '/databases/(default)/documents/acces/liste?mask.fieldPaths=emails', $jeton);
+    if ($code === 200) return [200, $email];
+    if ($code === 401) return [401, $email];
+    if ($code === 403) return [403, $email];
+    return [503, $email];
+}
+
 $cfg = config();
 
 /* ---- CORS : seules les origines déclarées peuvent appeler ce script ---- */
@@ -43,7 +95,7 @@ $permises = $cfg['origines'] ?? [];
 if ($origine !== '' && in_array($origine, $permises, true)) {
     header('Access-Control-Allow-Origin: ' . $origine);
     header('Vary: Origin');
-    header('Access-Control-Allow-Headers: Content-Type, X-HF-Cle');
+    header('Access-Control-Allow-Headers: Content-Type, X-HF-Cle, Authorization');
     header('Access-Control-Allow-Methods: POST, OPTIONS');
     header('Access-Control-Max-Age: 86400');
 }
@@ -51,22 +103,43 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') { http_response_code(204);
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') repond(405, ['ok' => false, 'erreur' => 'Méthode non autorisée.']);
 if ($origine !== '' && !in_array($origine, $permises, true)) repond(403, ['ok' => false, 'erreur' => 'Origine non autorisée.']);
 
-/* ---- Clé partagée ---- */
+/* ---- Qui envoie ? ---- */
+$auth = $_SERVER['HTTP_AUTHORIZATION'] ?? ($_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
+if ($auth === '' && function_exists('getallheaders')) {
+    foreach (getallheaders() as $k => $v) { if (strcasecmp((string)$k, 'Authorization') === 0) { $auth = (string)$v; break; } }
+}
+$jeton = is_string($auth) && stripos($auth, 'Bearer ') === 0 ? trim(substr($auth, 7)) : '';
+/* Ancienne méthode (clé commune) : tolérée jusqu'à la date limite, le temps que tous les postes soient à jour. */
 $cle = $_SERVER['HTTP_X_HF_CLE'] ?? '';
 $attendue = (string)($cfg['cle'] ?? '');
-if ($attendue === '' || strlen($attendue) < 20 || str_contains($attendue, 'REMPLACE-MOI')) {
-    repond(500, ['ok' => false, 'erreur' => 'Clé non configurée sur le serveur.']);
-}
-if (!is_string($cle) || !hash_equals($attendue, $cle)) {
-    usleep(300000);
-    repond(401, ['ok' => false, 'erreur' => 'Clé invalide.']);
+$cleValable = $attendue !== '' && strlen($attendue) >= 20 && !str_contains($attendue, 'REMPLACE-MOI') && is_string($cle) && hash_equals($attendue, $cle)
+    && date('Y-m-d') <= (string)($cfg['cle_seule_jusquau'] ?? CLE_SEULE_JUSQUAU);
+$expediteur = '';
+if ($jeton !== '') {
+    [$code, $expediteur] = compteAutorise($jeton, $cfg);
+    if ($code === 401) { usleep(300000); repond(401, ['ok' => false, 'erreur' => 'Connexion au logiciel expirée : recharge le logiciel puis réessaie.']); }
+    if ($code === 403) { usleep(300000); repond(403, ['ok' => false, 'erreur' => 'Ce compte n’est plus autorisé à envoyer des e-mails.']); }
+    if ($code !== 200) {
+        /* La base du logiciel ne répond pas : pendant la transition seulement, l'ancienne clé dépanne. */
+        if (!$cleValable) repond(503, ['ok' => false, 'erreur' => 'Vérification du compte impossible pour le moment. Réessaie dans un instant.']);
+        $expediteur = 'cle-commune (' . $expediteur . ', non vérifié)';
+    }
+} else {
+    if (!$cleValable) {
+        usleep(300000);
+        repond(401, ['ok' => false, 'erreur' => 'Envoi refusé : mets le logiciel à jour (recharge la page), puis réessaie.']);
+    }
+    $expediteur = 'cle-commune';
 }
 
-/* ---- Garde-fou : nombre d'envois par heure ---- */
+/* ---- Garde-fou : nombre d'envois par heure, au total et par compte ---- */
 $max = (int)($cfg['max_heure'] ?? 60);
 $compteur = sys_get_temp_dir() . '/hf-envois-' . date('YmdH') . '.txt';
 $n = is_file($compteur) ? (int)file_get_contents($compteur) : 0;
 if ($n >= $max) repond(429, ['ok' => false, 'erreur' => 'Trop d’envois cette heure-ci. Réessaie plus tard.']);
+$compteurMoi = sys_get_temp_dir() . '/hf-envois-' . date('YmdH') . '-' . substr(sha1($expediteur), 0, 16) . '.txt';
+$nMoi = is_file($compteurMoi) ? (int)file_get_contents($compteurMoi) : 0;
+if ($nMoi >= $max) repond(429, ['ok' => false, 'erreur' => 'Trop d’envois cette heure-ci. Réessaie plus tard.']);
 
 /* ---- Lecture de la demande ---- */
 $brut = file_get_contents('php://input') ?: '';
@@ -126,12 +199,13 @@ try {
     $m->send();
 } catch (MailException|Throwable $e) {
     @file_put_contents(sys_get_temp_dir() . '/hf-envois.log',
-        date('c') . "\tECHEC\t" . $dest . "\t" . $m->ErrorInfo . "\n", FILE_APPEND);
+        date('c') . "\tECHEC\t" . $expediteur . "\t" . $dest . "\t" . $m->ErrorInfo . "\n", FILE_APPEND);
     repond(502, ['ok' => false, 'erreur' => 'L’envoi a échoué côté serveur de messagerie.']);
 }
 
 @file_put_contents($compteur, (string)($n + 1));
+@file_put_contents($compteurMoi, (string)($nMoi + 1));
 @file_put_contents(sys_get_temp_dir() . '/hf-envois.log',
-    date('c') . "\tOK\t" . $dest . "\t" . $sujet . ($pj ? "\t" . $pj['nom'] : '') . "\n", FILE_APPEND);
+    date('c') . "\tOK\t" . $expediteur . "\t" . $dest . "\t" . $sujet . ($pj ? "\t" . $pj['nom'] : '') . "\n", FILE_APPEND);
 
 repond(200, ['ok' => true, 'dest' => $dest, 'piece' => $pj ? $pj['nom'] : null]);
