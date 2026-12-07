@@ -74,19 +74,34 @@ if ($action === 'itv') {
             'confiance' => ['type' => 'string', 'enum' => ['haute', 'moyenne', 'basse']],
         ], 'required' => ['code', 'gravite', 'designation', 'commentaire', 'confiance']],
     ];
-    $rep = hf_claude($cfg, [
+    $requete = [
         'model' => (string)$cfg['modele_logiciel'],
-        'max_tokens' => 600,
+        'max_tokens' => 2000,
         'system' => $systeme,
         'tools' => [$outil],
         'tool_choice' => ['type' => 'tool', 'name' => 'observation'],
         'messages' => [['role' => 'user', 'content' => [
             ['type' => 'image', 'source' => ['type' => 'base64', 'media_type' => 'image/' . $m[1], 'data' => $m[2]]],
-            ['type' => 'text', 'text' => "Contexte du tronçon : {$infos}\n\nÉchelle de gravité : {$graves}\n\nCodes autorisés :\n{$listeCodes}"],
+            ['type' => 'text', 'text' => "Contexte du tronçon : {$infos}\n\nÉchelle de gravité : {$graves}\n\nCodes autorisés :\n{$listeCodes}\n\nRéponds uniquement en appelant l'outil « observation »."],
         ]]],
-    ], $prive, 60);
+    ];
+    /* Trois essais au plus : outil imposé ; outil au choix du modèle (certains modèles refusent l'outil imposé) ;
+       enfin le modèle de l'assistant, si le modèle principal n'est pas accessible avec cette clé. */
+    $rep = hf_claude($cfg, $requete, $prive, 60);
     $o = $rep ? hf_claude_outil($rep) : null;
-    if (!$o) hf_repond(502, ['ok' => false, 'erreur' => 'Analyse impossible pour le moment.']);
+    if (!$o) {
+        $requete['tool_choice'] = ['type' => 'auto'];
+        $rep = hf_claude($cfg, $requete, $prive, 60);
+        $o = $rep ? hf_claude_outil($rep) : null;
+    }
+    if (!$o && (string)$cfg['modele_assistant'] !== (string)$cfg['modele_logiciel']) {
+        $requete['model'] = (string)$cfg['modele_assistant'];
+        $requete['tool_choice'] = ['type' => 'tool', 'name' => 'observation'];
+        $rep = hf_claude($cfg, $requete, $prive, 60);
+        $o = $rep ? hf_claude_outil($rep) : null;
+    }
+    /* Le détail de l'erreur ne s'affiche qu'aux comptes du logiciel (vérifiés plus haut) : il sert au dépannage. */
+    if (!$o) hf_repond(502, ['ok' => false, 'erreur' => 'Analyse impossible pour le moment (' . ($GLOBALS['hf_ia_erreur'] ?? 'réponse sans observation') . ').']);
     $v = $o[1];
     hf_journal($prive, ['IA-ITV', $compte, (string)($v['code'] ?? ''), (string)($rep['usage']['input_tokens'] ?? ''), (string)($rep['usage']['output_tokens'] ?? '')]);
     hf_repond(200, ['ok' => true, 'observation' => [
@@ -131,7 +146,7 @@ if ($action === 'relance') {
         'messages' => [['role' => 'user', 'content' => $fiche]],
     ], $prive, 40);
     $o = $rep ? hf_claude_outil($rep) : null;
-    if (!$o) hf_repond(502, ['ok' => false, 'erreur' => 'Rédaction impossible pour le moment.']);
+    if (!$o) hf_repond(502, ['ok' => false, 'erreur' => 'Rédaction impossible pour le moment (' . ($GLOBALS['hf_ia_erreur'] ?? 'réponse vide') . ').']);
     hf_journal($prive, ['IA-RELANCE', $compte, $txt($dv['numero'] ?? '', 40)]);
     hf_repond(200, ['ok' => true, 'sujet' => $txt($o[1]['sujet'] ?? '', 200), 'corps' => mb_substr((string)($o[1]['corps'] ?? ''), 0, 4000)]);
 }

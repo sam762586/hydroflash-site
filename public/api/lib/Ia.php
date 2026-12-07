@@ -130,6 +130,7 @@ function hf_claude(array $cfg, array $corps, string $dossier, int $delai = 45): 
     if ($code !== 200 || !is_array($j)) {
         $msg = is_array($j) ? (string)($j['error']['message'] ?? '') : '';
         hf_journal($dossier, ['IA-ECHEC', (string)($corps['model'] ?? ''), (string)$code, mb_substr($msg, 0, 200)]);
+        $GLOBALS['hf_ia_erreur'] = 'HTTP ' . $code . ($msg !== '' ? ' : ' . mb_substr($msg, 0, 200) : '');
         return null;
     }
     return $j;
