@@ -14,8 +14,8 @@
   Allow from all
 </IfModule>
 
-# 2. Reautoriser le script d'envoi, refuse par la regle generale de la racine.
-<Files "envoi.php">
+# 2. Reautoriser le script d'envoi et celui de l'accuse de reception des retractations (accuse.php), refuse par la regle generale de la racine.
+<FilesMatch "^(envoi|accuse)\.php$">
   <IfModule mod_authz_core.c>
     Require all granted
   </IfModule>
@@ -24,7 +24,7 @@
     Order deny,allow
     Allow from all
   </IfModule>
-</Files>
+</FilesMatch>
 # installer.php a été retiré du site le 20/11/2026, une fois la configuration écrite.
 # Il était accessible sans mot de passe, et sa seule protection était l'existence du fichier
 # config-mail.php : si ce fichier disparaissait (suppression, restauration de l'hébergement),
