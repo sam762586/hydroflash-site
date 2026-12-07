@@ -25,6 +25,15 @@
 
 /* Statut de conformité */
 
+/* Conditions générales de vente (/cgv/) : objet, article encadré (garantie Sérénité), formulaire de rétractation */
+.cgv-objet { font: 800 12.5px/1.4 var(--f-display); font-stretch: 85%; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
+.lg-body .prose .cgv-reste { font-size: 14px; }
+.cgv-cadre { padding: 16px 16px 18px; border-left: 4px solid var(--o); background: var(--mist); }
+.cgv-cadre > * + * { margin-top: .8em; }
+.cgv-form { padding: 18px 16px 20px; border: 2px solid var(--ink2); border-radius: var(--radius); }
+.cgv-form > * + * { margin-top: 1em; }
+.cgv-ligne { display: block; height: 32px; border-bottom: 1px dotted var(--grey); }
+
 /* Plan du site */
 .pds-grid { display: grid; gap: 30px; }
 .pds-grp h2 { font: 900 26px/1 var(--f-display); font-stretch: 72%; text-transform: uppercase; padding-bottom: 10px; border-bottom: 3px solid var(--ink2); }

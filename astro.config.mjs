@@ -67,7 +67,7 @@ export default defineConfig({
       // explorees le plus souvent ; les mentions legales, le moins.
       serialize: (item) => {
         const u = item.url;
-        if (/\/(mentions-legales|confidentialite|cookies|accessibilite|plan-du-site)\//.test(u)) {
+        if (/\/(mentions-legales|cgv|confidentialite|cookies|accessibilite|plan-du-site)\//.test(u)) {
           return { ...item, changefreq: 'yearly', priority: 0.2 };
         }
         if (/\/(urgence-debouchage-24h|tarifs|contact)\//.test(u)) {

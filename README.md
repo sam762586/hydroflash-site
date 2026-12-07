@@ -30,10 +30,11 @@ npm run build:prod   # PRODUCTION : HF_ENV=production SITE_URL=https://… ; éc
 | `src/styles/ordinateur.css` / `mobile.css` | rendu C (≥ 701 px) / rendu A (≤ 700 px) : en-tête, pied, accueil, FAQ, contact… |
 | `src/styles/contenu-*.css` | pages intérieures (`FEUILLE_CONTENU`) : `.shero`, `.prose`, `.cards`, `.callout`, `.steps-c`, `.kv`, `.chips`… |
 | `src/styles/urgence-*.css` | page urgence (`FEUILLE_URGENCE`) |
-| `src/styles/blocs-*.css` | blocs partagés (`FEUILLE_BLOCS`) : calculateur de prix (particuliers), « Vérifiez-nous », « Ce qu’on a trouvé » |
-| `src/components/` | `SousHero`, `Breadcrumb` (+ JSON-LD), `Faq`, `ContactCta`, `FormulaireDemande`, `Tbc`, `JsonLd`, `CalculateurPrix`, `Preuves`, `Trouvailles`… |
-| `src/data/` | `entreprise.ts` (source unique), `services.ts`, `navigation.ts`, `trouvailles.ts` (photos réelles d'interventions, 3 minimum pour publier) |
+| `src/styles/blocs-*.css` | blocs partagés (`FEUILLE_BLOCS`) : calculateur de prix (particuliers), « Vérifiez-nous », « Ce qu’on a trouvé », formules de débouchage (`.fm-`) |
+| `src/components/` | `SousHero`, `Breadcrumb` (+ JSON-LD), `Faq`, `ContactCta`, `FormulaireDemande`, `Tbc`, `JsonLd`, `CalculateurPrix`, `Preuves`, `Trouvailles`, `Formules` (les trois formules du débouchage à l’hydrocureur : pages Débouchage, Urgence, Tarifs)… |
+| `src/data/` | `entreprise.ts` (source unique), `services.ts`, `navigation.ts`, `trouvailles.ts` (photos réelles d'interventions, 3 minimum pour publier), `formules.ts` (textes des formules Essentiel / Confort / Sérénité) et `cgv.ts` (conditions générales de vente + formulaire de rétractation) : **mêmes textes que le logiciel de devis, à modifier aux deux endroits** |
 | `src/lib/prix.ts` | TTC, taux de TVA par prestation (10 % seulement si `tarifs.tvaReduiteConfirmee === true`, validée le 24/11/2026), format des prix, texte de la règle TVA affiché sur le site (`regleTva`) |
+| `src/lib/formules.ts` | prix des trois formules (zone A / zone B), calculés depuis `entreprise.tarifs` et `tarifs.formules` avec l'arrondi du logiciel de devis (TVA arrondie par taux) : le site affiche le total du devis au centime près |
 | `src/content/` | Markdown éditable : `prestations/`, `conseils/` (schémas : `src/content.config.ts`) |
 | `public/js/hf.js` | menu, barre d'appel, « Être rappelé », vérificateur de code postal, envoi des formulaires, présélection `?prestation=` |
 | `public/js/calculateur.js` | calculateur de prix des particuliers (zone depuis le code postal, TVA ; même prix à toute heure). Aucun prix pro sur le site : tarifs pros sur devis ; données passées par `data-calc` |
@@ -53,12 +54,13 @@ npm run build:prod   # PRODUCTION : HF_ENV=production SITE_URL=https://… ; éc
 `/` · `/urgence-debouchage-24h/` · `/services/` · `/debouchage-canalisation/` · `/curage-canalisation/` ·
 `/detartrage-canalisation/` · `/inspection-camera-canalisation/` (« Passage caméra ») · `/pompage-vidange/` ·
 `/entretien-reseaux-assainissement/` · `/professionnels/` · `/zones-intervention/` (+ `/seine-maritime-76/`, `/eure-27/`) ·
-`/a-propos/` · `/conseils/` · `/contact/` (+ `/contact/merci/`, noindex) · pages légales · `/plan-du-site/` · 404.
+`/a-propos/` · `/conseils/` · `/contact/` (+ `/contact/merci/`, noindex) · pages légales (dont `/cgv/`, conditions générales de vente) · `/plan-du-site/` · 404.
 
 ## Mise en ligne (hébergement mutualisé PHP : o2switch ou OVHcloud, choix en cours)
 
 Prérequis : informations obligatoires renseignées dans `src/data/entreprise.ts` (raison sociale, forme juridique,
-SIRET, RCS/RM, adresse, directeur de publication, hébergeur, médiateur, durée de conservation des demandes),
+SIRET, RCS/RM, adresse, directeur de publication, hébergeur, médiateur, durée de conservation des demandes,
+assurance RC pro et valeurs des CGV : date de version, paiement à distance, délai de paiement des professionnels),
 accord du client pour l'hébergement (service payant), accès au domaine `hydroflash.fr`.
 
 1. `npm run build:prod` — construit en production **et** lance `scripts/verifier-production.mjs` :

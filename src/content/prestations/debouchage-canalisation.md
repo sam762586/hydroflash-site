@@ -30,7 +30,9 @@ faq:
   - q: "Comment savoir si le bouchon est chez moi ou sur le réseau public ?"
     a: "Le regard de branchement, souvent situé en limite de propriété, donne une première indication. S'il est plein d'eau, l'obstruction peut se situer en aval, côté réseau public : le service d'assainissement de votre commune est alors à prévenir. S'il est vide, le bouchon est probablement dans votre installation. La limite exacte entre partie privée et partie publique dépend du règlement local."
   - q: "Un débouchage suffit-il si le problème revient souvent ?"
-    a: "Un débouchage supprime le bouchon, pas forcément sa cause. Si l'écoulement se dégrade à nouveau au bout de quelques semaines, la conduite est probablement encrassée, entartrée ou abîmée : un <a href=\"/curage-canalisation/\">curage</a> ou un <a href=\"/inspection-camera-canalisation/\">passage caméra</a> permet alors de traiter le fond du problème."
+    a: "Un débouchage supprime le bouchon, pas forcément sa cause. Si l'écoulement se dégrade à nouveau au bout de quelques semaines, la conduite est probablement encrassée, entartrée ou abîmée : un <a href=\"/curage-canalisation/\">curage</a> ou un <a href=\"/inspection-camera-canalisation/\">passage caméra</a> permet alors de traiter le fond du problème. C'est ce que prévoient nos <a href=\"#formules\">formules Confort et Sérénité</a>."
+  - q: "Que se passe-t-il si le bouchon revient après votre passage ?"
+    a: "Avec la formule Sérénité, nous revenons gratuitement pendant {garantieSerenite} sur le tronçon traité, hors exclusions : lingettes et autres corps étrangers, huiles et graisses de cuisson versées dans l'évier, défaut signalé dans notre rapport et non réparé, cause extérieure. Avec les formules Essentiel et Confort, une nouvelle intervention est facturée au prix de la grille. Dans tous les cas, si le bouchon revient à cause d'un défaut de notre intervention, nous revenons sans frais. Le détail figure à l'article 7 de nos <a href=\"/cgv/#article-7\">conditions générales de vente</a>."
   - q: "Pourquoi éviter les déboucheurs chimiques ?"
     a: "Ils viennent rarement à bout d'un bouchon compact ou éloigné, et certains produits sont corrosifs pour les joints et les canalisations anciennes. Ils exposent aussi à des projections lors de l'intervention suivante : si vous en avez déjà versé, signalez-le au technicien."
   - q: "Intervenez-vous la nuit et le week-end ?"
@@ -62,6 +64,8 @@ Un débouchage mécanique convient à un bouchon localisé, proche d'un point d'
 ### Ce qui fait varier le prix
 
 Chaque débouchage est différent. Le coût dépend surtout de l'emplacement du bouchon, de l'accès à la canalisation (regard, trappe de visite, colonne), de la nature de l'obstruction et du matériel nécessaire pour la traiter.
+
+Nos prix sont publiés dans la [grille tarifaire](/tarifs/) : un forfait pour le débouchage manuel, et le débouchage à l'hydrocureur en [trois formules](#formules), selon ce que vous voulez vérifier après le passage du camion.
 
 ## Le débouchage, *pour qui ?*
 

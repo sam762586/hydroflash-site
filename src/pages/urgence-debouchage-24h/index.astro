@@ -9,6 +9,8 @@ import Breadcrumb from '../../components/Breadcrumb.astro';
 import Tbc from '../../components/Tbc.astro';
 import { FEUILLE_URGENCE, FEUILLE_BLOCS } from '../../lib/feuilles';
 import CalculateurPrix from '../../components/CalculateurPrix.astro';
+import Formules from '../../components/Formules.astro';
+import { prixFormules } from '../../lib/formules';
 import { entreprise as e } from '../../data/entreprise';
 import { services } from '../../data/services';
 import { schemaService } from '../../lib/schema';
@@ -25,6 +27,10 @@ const devis = aff(e.devisAvantIntervention);
 const factu = aff(e.principeFacturation);
 const delai = aff(e.delaiIntervention);
 const FORMATS = ['avif', 'webp'] as const;
+/* Débouchage à l'hydrocureur en trois formules (décision du 04/12/2026) : section 03, après le calculateur. */
+const avecFormules = prixFormules('a') !== null;
+/** Numéro de section affiché : décalé d'un rang quand la section des formules est présente. */
+const num = (n: number) => String(n + (avecFormules ? 1 : 0)).padStart(2, '0');
 const description = `WC qui déborde, canalisation bouchée ? Intervention ${e.disponibilite.libelle} en Seine-Maritime (76) et dans l'Eure (27). Appelez le ${e.telephone.affiche}.`;
 ---
 <Base
@@ -97,11 +103,14 @@ const description = `WC qui déborde, canalisation bouchée ? Intervention ${e.d
   <!-- 2. VOTRE PRIX MAINTENANT : calculateur (particuliers : même prix à toute heure) -->
   <CalculateurPrix id="calc-urg" numero="02" titre="Votre prix," titreFin="maintenant." rappelHref="#rappel" rappelData fond="clair" />
 
-  <!-- 3. EN ATTENDANT LE TECHNICIEN -->
+  <!-- 3. LES TROIS FORMULES DU DÉBOUCHAGE À L'HYDROCUREUR (à choisir avant l'arrivée du technicien) -->
+  <Formules id="fm-urg" numero="03" />
+
+  <!-- EN ATTENDANT LE TECHNICIEN -->
   <section class="sec u-wait" aria-labelledby="t-wait">
     <div class="wrap u-wait-grid">
       <div class="u-wait-aside">
-        <p class="sec-label"><span class="sl-n">03 — </span>En attendant</p>
+        <p class="sec-label"><span class="sl-n">{num(3)} — </span>En attendant</p>
         <h2 class="h2" id="t-wait">En attendant <em>le technicien</em></h2>
         <p class="u-note">Conseils de sécurité · informations générales</p>
       </div>
@@ -115,19 +124,19 @@ const description = `WC qui déborde, canalisation bouchée ? Intervention ${e.d
     </div>
   </section>
 
-  <!-- 3. CE QUI SE PASSE QUAND VOUS APPELEZ -->
+  <!-- CE QUI SE PASSE QUAND VOUS APPELEZ -->
   <section class="sec on-dark u-flow proc-sec" aria-labelledby="t-flow">
     <div class="wrap">
       <div class="sec-head u-flow-head">
         <div>
-          <p class="sec-label"><span class="sl-n">04 — </span>Votre appel</p>
+          <p class="sec-label"><span class="sl-n">{num(4)} — </span>Votre appel</p>
           <h2 class="h2" id="t-flow">Ce qui se passe <em>quand vous appelez</em></h2>
         </div>
       </div>
       <ol class="u-steps">
         <li class="u-step"><span class="u-node" aria-hidden="true" data-n="1">01</span><h3>Vous décrivez la situation</h3><p>Quels points d'eau, depuis quand, accès au logement ou au regard.</p></li>
         <li class="u-step"><span class="u-node" aria-hidden="true" data-n="2">02</span><h3>Nous vous indiquons les conditions d'intervention</h3>
-          <p>Le devis est gratuit et le tarif transparent&nbsp;: vous connaissez le prix avant que nous partions, et pour un particulier c'est le même de jour comme de nuit, le week-end et les jours fériés.{factu === 'ok' && <> Règlement par carte bancaire ou en espèces, par virement pour les professionnels.</>}{factu === 'tbc' && <> Principe de facturation <Tbc /></>}</p>
+          <p>Le devis est gratuit et le tarif transparent&nbsp;: vous connaissez le prix avant que nous partions, et pour un particulier c'est le même de jour comme de nuit, le week-end et les jours fériés.{factu === 'ok' && <> Règlement par carte bancaire ou en espèces, par virement pour les professionnels.</>}{factu === 'tbc' && <> Principe de facturation <Tbc /></>}{avecFormules && <> Pour un débouchage à l'hydrocureur, le devis vous arrive par e‑mail ou SMS avec <a href="#formules">trois formules</a>&nbsp;: vous choisissez et signez en ligne, avant notre arrivée.</>}</p>
         </li>
         <li class="u-step"><span class="u-node" aria-hidden="true" data-n="3">03</span><h3>Sur place, le technicien localise le bouchon</h3>
           <p>Passage caméra si nécessaire{devis ? <>, devis présenté avant d'agir{devis === 'tbc' && <> <Tbc /></>}</> : null}.</p>
@@ -137,11 +146,11 @@ const description = `WC qui déborde, canalisation bouchée ? Intervention ${e.d
     </div>
   </section>
 
-  <!-- 4. URGENCES PRISES EN CHARGE -->
+  <!-- URGENCES PRISES EN CHARGE -->
   <section class="sec u-cases" aria-labelledby="t-cases">
     <div class="wrap">
       <div class="u-cases-head">
-        <p class="sec-label"><span class="sl-n">05 — </span>Urgences</p>
+        <p class="sec-label"><span class="sl-n">{num(5)} — </span>Urgences</p>
         <h2 class="h2" id="t-cases">Urgences <em>prises en charge</em></h2>
       </div>
       <ul class="u-bento">
@@ -179,12 +188,12 @@ const description = `WC qui déborde, canalisation bouchée ? Intervention ${e.d
     </div>
   </section>
 
-  <!-- 5. PRIX + 6. ZONE -->
+  <!-- PRIX + ZONE -->
   <div class="u-duo-band">
     <div class="wrap u-duo">
       <section class="u-price" aria-labelledby="t-price">
         <div class="u-price-head">
-          <p class="sec-label"><span class="sl-n">06 — </span>Prix</p>
+          <p class="sec-label"><span class="sl-n">{num(6)} — </span>Prix</p>
           <h2 class="h2" id="t-price">Prix&nbsp;: ce que nous annonçons <em>avant de venir</em></h2>
         </div>
         <div class="u-price-body">
@@ -193,13 +202,13 @@ const description = `WC qui déborde, canalisation bouchée ? Intervention ${e.d
             {factu && <li><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg><span>Règlement{factu === 'ok' && <>&nbsp;: {e.principeFacturation}</>}</span>{factu === 'tbc' && <Tbc />}</li>}
             <li class="u-tk-ok"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg><span>Nuit et week-end (particuliers)&nbsp;:</span><span class="u-ok">sans majoration</span></li>
           </ul>
-          <p class="u-rule"><span><a href="#prix">Calculez votre prix exact</a> ou consultez la <a href="/tarifs/">grille tarifaire complète</a>.</span></p>
+          <p class="u-rule"><span><a href="#prix">Calculez votre prix exact</a>{avecFormules && <>, comparez les <a href="#formules">trois formules de débouchage</a></>} ou consultez la <a href="/tarifs/">grille tarifaire complète</a>.</span></p>
         </div>
       </section>
 
       <section class="u-zone zone-panel" id="zone" aria-labelledby="t-zone">
         <div class="zone-txt">
-          <p class="sec-label sec-label-nb"><span class="sl-n">07 — </span>Zone</p>
+          <p class="sec-label sec-label-nb"><span class="sl-n">{num(7)} — </span>Zone</p>
           <h2 class="h2" id="t-zone">Zone d'urgence</h2>
           <p class="lead">Nous intervenons en urgence en <strong>Seine-Maritime (76)</strong> et dans l'<strong>Eure (27)</strong>.</p>
           <p class="cp-q" id="cpu-q">Intervenez-vous chez moi&nbsp;?</p>
@@ -223,11 +232,11 @@ const description = `WC qui déborde, canalisation bouchée ? Intervention ${e.d
     </div>
   </div>
 
-  <!-- 7. FAQ URGENCE (balisage propre : titre en deux tons, sans bouton dans la colonne) -->
+  <!-- FAQ URGENCE (balisage propre : titre en deux tons, sans bouton dans la colonne) -->
   <section class="sec faq-sec u-faq" aria-labelledby="t-faq">
     <div class="wrap faq-grid">
       <div class="faq-aside">
-        <p class="sec-label"><span class="sl-n">08 — </span>Questions</p>
+        <p class="sec-label"><span class="sl-n">{num(8)} — </span>Questions</p>
         <h2 class="h2" id="t-faq">Questions fréquentes <em>(urgence)</em></h2>
       </div>
       <div class="faq" data-faq-fold>
@@ -246,7 +255,7 @@ const description = `WC qui déborde, canalisation bouchée ? Intervention ${e.d
       <div class="cta-panel u-cta on-orange">
         <svg class="deco d-only" viewBox="0 0 520 300" aria-hidden="true"><path d="M-20,90 H250 Q360,90 360,200 V340" fill="none" stroke="#fff" stroke-width="40"/></svg>
         <div class="cta-txt">
-          <p class="sec-label sec-label-nb d-only">08 — Urgence</p>
+          <p class="sec-label sec-label-nb d-only">{num(9)} — Urgence</p>
           <h2 class="h2" id="t-cta">Une urgence sur vos canalisations&nbsp;? <em>N'attendez pas.</em></h2>
           <div class="cta-btns">
             <a class="btn btn-dark btn-xl u-fcall" href={e.telephone.lien}><svg class="ic" aria-hidden="true"><use class="u-d" href="#i-tel"/><use class="u-m" href="#i-tel-f"/></svg><span class="btn-txt"><span class="l1">Appeler<span class="d-only"> maintenant</span></span><span class="l2">{tel}</span></span></a>
