@@ -2,7 +2,10 @@
 /**
  * HYDROFLASH — configuration des agents IA (public/api/assistant.php et public/api/ia.php).
  *
- * MISE EN PLACE (une seule fois)
+ * MISE EN PLACE AUTOMATIQUE (conseillée) : créer le secret GitHub ANTHROPIC_API_KEY du dépôt ; chaque mise en ligne
+ *   écrit alors config-ia.php sur OVH (étape « Configuration des agents IA » de deploy.yml). Rien à copier à la main.
+ *
+ * MISE EN PLACE À LA MAIN (une seule fois)
  * 1. Créer une clé sur https://console.anthropic.com (Settings > API keys), et fixer une LIMITE DE DÉPENSE
  *    mensuelle dans Settings > Limits (ex. 30 €) : c'est le vrai plafond, quoi qu'il arrive.
  * 2. Copier ce fichier HORS du site, à côté de config-mail.php, sous le nom « config-ia.php » :
