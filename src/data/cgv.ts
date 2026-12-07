@@ -56,7 +56,7 @@ export const cgv = {
       { p: '4.2 Avant un curage haute pression, nous vous demandons de fermer les abattants des WC ; nous protégeons les appareils sanitaires situés en contrebas, qui peuvent projeter de l’eau.' },
       { p: '4.3 Si une canalisation ou un regard est susceptible de contenir de l’amiante (amiante-ciment), l’intervention peut être suspendue ou adaptée, et nous pouvons vous demander le résultat d’un repérage avant de poursuivre.' },
       { p: '4.4 Nos techniciens peuvent refuser ou interrompre une intervention qui présente un danger pour les personnes (espace confiné non sécurisé, risque d’effondrement, présence de gaz).' },
-      { p: '4.5 En fin d’intervention, l’écoulement est vérifié avec vous et un bon d’intervention est établi. Les images du contrôle caméra et les rapports d’inspection prévus par la formule vous sont transmis par e-mail.' },
+      { p: '4.5 En fin d’intervention, l’écoulement est vérifié avec vous et un bon d’intervention est établi. Les vidéos, photos et rapports prévus par la formule vous sont transmis par e-mail.' },
       { p: '4.6 Après un pompage, les documents de suivi des déchets vous sont remis : conservez-les.' },
     ] },
     { n: 5, titre: 'Paiement', blocs: [
@@ -65,12 +65,11 @@ export const cgv = {
       { p: `5.3 Professionnels : paiement par carte, espèces ou virement, à ${ph(e.cgv.delaiPaiementPro, 'délai de paiement des professionnels')} date de facture. Pas d’escompte pour paiement anticipé. Tout retard entraîne, sans rappel, des pénalités au taux de trois fois le taux d’intérêt légal et une indemnité forfaitaire de 40 € pour frais de recouvrement (art. L441-10 et D441-5 du Code de commerce).` },
     ] },
     { n: 6, titre: 'Droit de rétractation', blocs: [
-      { p: '6.1 Pour un contrat signé à votre domicile ou conclu à distance, vous disposez de 14 jours à compter de sa conclusion pour vous rétracter, sans motif, au moyen du formulaire joint ou de toute déclaration dénuée d’ambiguïté (art. L221-18).' },
+      { p: '6.1 Pour un contrat signé à votre domicile ou conclu à distance, vous disposez de 14 jours à compter de sa conclusion pour vous rétracter, sans motif, au moyen du formulaire joint ou de toute déclaration dénuée d’ambiguïté (art. L221-18). Si vous avez signé votre devis en ligne, vous pouvez aussi vous rétracter en ligne : ouvrez le lien de votre devis et utilisez le bouton « Renoncer au contrat ici ». Nous vous envoyons alors, sans délai, un accusé de réception par e-mail, avec le contenu de votre déclaration, sa date et son heure (art. L221-21).' },
       { p: '6.2 Ce droit ne s’applique pas aux travaux d’entretien ou de réparation urgents que vous avez expressément demandés, dans la limite des travaux strictement nécessaires pour répondre à l’urgence (art. L221-28, 8°).' },
       { p: '6.3 Exécution avant la fin du délai. Une prestation ne commence avant la fin du délai de rétractation que si vous en faites la demande expresse, recueillie par écrit, sur papier ou à l’écran. Si vous vous rétractez ensuite, vous payez un montant proportionnel à ce qui a été réalisé jusqu’à la communication de votre décision (art. L221-25).' },
       { p: '6.4 Prestation entièrement exécutée. Vous ne pouvez plus vous rétracter lorsque la prestation a été entièrement exécutée avant la fin du délai, si vous avez donné votre accord préalable exprès à cette exécution et renoncé expressément à votre droit de rétractation (art. L221-28, 1°).' },
-      { p: '6.5 Rétractation en ligne. Lorsque le devis a été signé en ligne, vous pouvez aussi vous rétracter en ligne, depuis la page de votre devis signé. Nous vous adressons sans délai, par e-mail, un accusé de réception indiquant le contenu de votre déclaration ainsi que sa date et son heure (art. L221-21).' },
-      { p: '6.6 Les professionnels employant cinq salariés au plus bénéficient de ces règles lorsque la prestation n’entre pas dans le champ de leur activité principale (art. L221-3).' },
+      { p: '6.5 Les professionnels employant cinq salariés au plus bénéficient de ces règles lorsque la prestation n’entre pas dans le champ de leur activité principale (art. L221-3).' },
     ] },
     { n: 7, titre: 'Garanties', blocs: [
       { p: '**7.1 Notre responsabilité.** Nous sommes responsables de la bonne exécution de nos prestations. Aucune disposition des présentes conditions ne limite votre droit à réparation en cas de manquement de notre part. Les garanties légales applicables aux pièces fournies restent dues.' },
@@ -124,7 +123,7 @@ export const formulaireRetractation = {
   savoir: [
     'Délai : 14 jours à compter de la signature du devis.',
     `Envoi par courrier (lettre recommandée conseillée) ou par e-mail à ${e.email}.`,
-    'Devis signé en ligne : vous pouvez aussi vous rétracter depuis la page de votre devis signé ; un accusé de réception vous est envoyé par e-mail.',
+    'Devis signé en ligne : vous pouvez aussi vous rétracter sur la page de votre devis, avec le bouton « Renoncer au contrat ici » ; un accusé de réception vous est envoyé par e-mail.',
     'Si vous avez demandé expressément que ces prestations soient réalisées tout de suite, vous payez la part déjà réalisée au moment de votre rétractation ; une fois la prestation entièrement réalisée, avec votre renonciation expresse, vous ne pouvez plus vous rétracter.',
   ],
 };
