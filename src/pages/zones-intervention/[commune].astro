@@ -11,6 +11,8 @@ import SousHero from '../../components/SousHero.astro';
 import Faq from '../../components/Faq.astro';
 import ContactCta from '../../components/ContactCta.astro';
 import MentionPrix from '../../components/MentionPrix.astro';
+import Tbc from '../../components/Tbc.astro';
+import { PROD } from '../../lib/env';
 import { FEUILLE_CONTENU } from '../../lib/feuilles';
 import { services } from '../../data/services';
 import { communes, voisines, memeDepartement, type Commune } from '../../data/communes';
@@ -117,6 +119,11 @@ const phraseSecteur = {
 }[c.secteur ?? 'rive-gauche'] || phraseBassin[c.bassin] || '';
 
 const contexte = `${ANom}, ${variante}${phraseSecteur}`;
+/* Page qui évoque l'assainissement non collectif (Yvetot, pays de Caux, bourgs…) : on précise qui vidange une fosse.
+   Statut d'HYDROFLASH : seulement s'il est confirmé (entreprise.agrementVidangeur) ; sinon étiquette en
+   préproduction. Aucune donnée du site ne dit si HYDROFLASH vidange ou non les fosses : rien n'est affirmé. */
+const evoqueAnc = /autonome|non collectif|Fosse/.test(contexte);
+const agrement = e.agrementVidangeur;
 
 const proches = (voisines(c).length ? voisines(c) : memeDepartement(c)).slice(0, 6);
 
@@ -164,6 +171,11 @@ const descPage = descLong.length <= 170 ? descLong : `Débouchage, curage et pom
         <h2 class="h2" id="t-ville">Vos canalisations <em>{aNom}</em></h2>
         <div class="prose zprose">
           <p set:html={contexte} />
+          {evoqueAnc && (
+            <p>Maison en assainissement non collectif&nbsp;: la vidange d’une fosse est réservée aux vidangeurs agréés par la préfecture, et le contrôle de l’installation relève du SPANC de votre collectivité.{agrement
+              ? <> HYDROFLASH est agréé par la préfecture {agrement.prefecture} (n°&nbsp;{agrement.numero}).</>
+              : !PROD && <> <Tbc label="statut d’HYDROFLASH : agrément de vidangeur ou non, à confirmer" /></>}</p>
+          )}
           <p>{c.population ? <>{c.nom} compte {hab}&nbsp;habitants et se situe</> : <>{c.nom} se situe</>} en <strong>{libZone}</strong> de notre grille tarifaire. Nous couvrons l'ensemble de <a href={pageDep}>{leDep}</a>, avec un seul numéro&nbsp;: <a class="tel" href={e.telephone.lien}>{e.telephone.affiche}</a>.</p>
         </div>
       </div>
