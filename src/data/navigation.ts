@@ -12,6 +12,7 @@ export const nav = {
   ],
   legal: [
     { href: '/mentions-legales/', label: 'Mentions légales' },
+    { href: '/cgv/', label: 'CGV' },
     { href: '/confidentialite/', label: 'Politique de confidentialité' },
     { href: '/cookies/', label: 'Cookies' },
     { href: '/plan-du-site/', label: 'Plan du site' },

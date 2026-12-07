@@ -4,7 +4,7 @@
  *  - en préproduction, elle s'affiche avec l'étiquette « à confirmer » (composant <Tbc>) ;
  *  - en production (HF_ENV=production), le bloc concerné est masqué et
  *    `npm run verifier` liste ce qui manque (et bloque si c'est obligatoire).
- * Dernière mise à jour des confirmations : 18/11/2026.
+ * Dernière mise à jour des confirmations : 07/12/2026 (formules de débouchage, CGV).
  */
 export const entreprise = {
   nom: 'HYDROFLASH',
@@ -74,6 +74,22 @@ export const entreprise = {
     notesPro: ['Inspection caméra au-delà de 30\u00a0ml\u00a0: sur devis.', 'Technicien supplémentaire\u00a0: facturé selon les mêmes modalités.'],
     tvaPro: 'Prix hors taxes. TVA en sus\u00a0: 20\u00a0%, ou 10\u00a0% pour le débouchage, le curage, le détartrage et l\u2019entretien des réseaux de locaux d\u2019habitation achevés depuis plus de deux ans (mention certifiée sur le devis ou la facture).',
     regleDemiHeure: 'Au-delà de la première heure incluse, toute demi-heure entamée est facturée 50\u00a0% du prix de la prestation.',
+    /** DÉBOUCHAGE À L'HYDROCUREUR EN TROIS FORMULES : Essentiel, Confort, Sérénité (décision du 04/12/2026).
+        Mêmes prix que le devis à trois formules du logiciel (version 3 des textes, 04/12/2026 ; textes : src/data/formules.ts).
+        Le débouchage manuel reste hors formules (ligne de la grille ci-dessus).
+        Prix HT propres aux formules, distincts de la grille. Zone B : même écart que la grille (curage +30, inspection +40).
+        Les totaux TTC sont calculés (src/lib/formules.ts), jamais écrits en dur.
+        TOUT CHANGEMENT SE FAIT ICI ET DANS LE LOGICIEL (fiche Société), sinon le site et les devis ne disent plus la même chose. */
+    formules: {
+      /** Confort : contrôle caméra du tronçon débouché, jusqu'à 30 m, sans rapport écrit (TVA 20 %). */
+      controleCamera: { a: 50, b: 50 },
+      /** Sérénité : curage haute pression du collecteur, en forfait, sans compter les mètres (TVA 10 %). */
+      curageForfait: { a: 135, b: 165 },
+      /** Sérénité : inspection caméra du collecteur avec rapport PDF, pendant la même intervention (TVA 20 %). */
+      inspectionRapport: { a: 150, b: 190 },
+      /** Sérénité : durée de la garantie de réintervention gratuite, en mois (CGV, art. 7.3). */
+      garantieMois: 3,
+    },
   },
   rappel: 'immédiat', // demande « Être rappelé »
   zone: {
@@ -131,7 +147,20 @@ export const entreprise = {
       Mentions relevées sur les mentions légales d'OVH ; le 1007 est le numéro attribué
       à OVH par l'Arcep pour son service client. */
   hebergeur: { nom: 'OVH SAS', adresse: '2 rue Kellermann, 59100 Roubaix, France', telephone: '1007 (ou +33 9 72 10 10 07)' } as null | { nom: string; adresse: string; telephone: string },
+  /** Assureur, n° de contrat et zone couverte. Affiché dans « Vérifiez-nous », sur la page Professionnels
+      et à l'article 8 des CGV : obligatoire pour une mise en ligne publique depuis le 07/12/2026. */
   assuranceRcPro: null as string | null,
+  /** Conditions générales de vente (page /cgv/, texte dans src/data/cgv.ts) : ce sont les CGV jointes aux devis
+      par le logiciel. Les trois valeurs ci-dessous restent à arrêter ; elles sont aussi à saisir dans le logiciel
+      (fiche Société). null = « à compléter » en préproduction, et mise en ligne publique refusée. */
+  cgv: {
+    /** Date de la version en vigueur, telle qu'elle doit s'afficher (ex. « 1er février 2027 »). */
+    dateVersion: null as string | null,
+    /** Art. 5.1 : moyen de paiement à distance des particuliers, pour ce qui se règle à partir du 8e jour. */
+    paiementDistance: null as string | null,
+    /** Art. 5.3 : délai de paiement des professionnels (ex. « 30 jours »). */
+    delaiPaiementPro: null as string | null,
+  },
   /** Délai d'arrivée. Confirmé par Samuel le 19/11/2026 : environ 30 minutes.
       Ce délai vaut pour la ZONE A seulement (Rouen et 20 km autour). Au-delà,
       Le Havre ou Bernay sont à plus de 75 km : annoncer 30 minutes partout serait
@@ -166,7 +195,10 @@ export const entreprise = {
   conditionsPartenaires: null as null | string[],
 };
 
-/** Champs obligatoires pour une mise en ligne (mentions légales LCEN, NAP) */
+/** Champs obligatoires pour une mise en ligne (mentions légales LCEN, NAP).
+    Depuis le 07/12/2026, les CGV sont publiées (/cgv/) : l'assurance RC pro (art. 8) et les trois valeurs de
+    `cgv` (date de version, paiement à distance, délai de paiement des pros) deviennent obligatoires elles aussi. */
 export const champsObligatoiresProduction = [
   'siteUrl', 'raisonSociale', 'formeJuridique', 'siret', 'rcsOuRm', 'adresse', 'directeurPublication', 'hebergeur', 'mediateur', 'dureeConservationDemandes',
+  'assuranceRcPro', 'cgv',
 ] as const;

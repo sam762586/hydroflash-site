@@ -10,7 +10,9 @@
  *      · toute autre section ## s'ajoute au bloc « Notre méthode ».
  *    Un passage entre *astérisques* dans un titre ## s'affiche en style léger (deux tons).
  *  - jetons remplacés depuis la source unique (src/data/entreprise.ts) : {telephone}, {disponibilite}, {zone},
- *    {livrableCamera}. Ne jamais écrire ces informations en dur dans le Markdown.
+ *    {livrableCamera}, {garantieSerenite}. Ne jamais écrire ces informations en dur dans le Markdown.
+ *  - page Débouchage seulement : le bloc des trois formules (composant Formules, ancre #formules) s'insère
+ *    après « Notre méthode ».
  * Les informations non confirmées n'apparaissent que via <Tbc /> (préproduction) et disparaissent en production. */
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
@@ -19,7 +21,9 @@ import SousHero from '../components/SousHero.astro';
 import Faq from '../components/Faq.astro';
 import ContactCta from '../components/ContactCta.astro';
 import Tbc from '../components/Tbc.astro';
-import { FEUILLE_CONTENU } from '../lib/feuilles';
+import Formules from '../components/Formules.astro';
+import { FEUILLE_CONTENU, FEUILLE_BLOCS } from '../lib/feuilles';
+import { garantieSerenite } from '../lib/formules';
 import { schemaService } from '../lib/schema';
 import { PROD } from '../lib/env';
 import { services } from '../data/services';
@@ -47,6 +51,7 @@ const jetons = (html: boolean): Record<string, string> => ({
   zone: e.zone.libelle,
   zoneEn: zoneEn,
   livrableCamera: e.passageCamera.livrable,
+  garantieSerenite,
 });
 /* Typographie française : espaces insécables avant ; : ? ! » et après «, apostrophe typographique. */
 const typo = (s: string) => s
@@ -90,12 +95,16 @@ const visuels: Record<string, Visuel> = {
 };
 const visuel = visuels[d.slug];
 
+/* ——— Débouchage : trois formules (Essentiel, Confort, Sérénité), décision du 04/12/2026 ——— */
+const avecFormules = d.slug === 'debouchage-canalisation';
+
 /* ——— Informations pratiques (confirmées) + points à confirmer (préproduction seulement) ——— */
 type Info = { k: string; v?: string; tbc?: boolean };
 const infos: Info[] = [
   { k: 'Disponibilité', v: `Intervention ${e.disponibilite.court}` },
   { k: 'Nuit et week-end', v: 'Particuliers : même prix, sans majoration' },
   { k: 'Zone', v: e.zone.libelle },
+  ...(avecFormules ? [{ k: 'Formules', v: 'Essentiel, Confort, Sérénité' }, { k: 'Garantie', v: `Sérénité : réintervention gratuite pendant ${garantieSerenite}` }] : []),
   ...(d.slug === 'inspection-camera-canalisation' ? [{ k: 'Livrable', v: e.passageCamera.livrable }, { k: 'Rapport écrit, vidéo', tbc: true }] : []),
   ...(d.slug === 'pompage-vidange' ? [e.typesOuvragesPompage ? { k: 'Ouvrages', v: e.typesOuvragesPompage } : { k: 'Types d\'ouvrages', tbc: true },
     { k: 'Traçabilité', v: e.documentsPompage }] : []),
@@ -128,7 +137,7 @@ const nomService = svc?.titre ?? d.titreCourt;
 <Base
   titre={remplir(d.seoTitre)}
   description={description}
-  feuilles={[FEUILLE_CONTENU, { ordi: cssOrdi, mobile: cssMobile }]}
+  feuilles={[FEUILLE_CONTENU, { ordi: cssOrdi, mobile: cssMobile }, ...(avecFormules ? [FEUILLE_BLOCS] : [])]}
   jsonld={schemaService(nomService, chemin, description)}
 >
   <SousHero
@@ -181,6 +190,8 @@ const nomService = svc?.titre ?? d.titreCourt;
       </div>
     </section>
   )}
+
+  {avecFormules && <Formules id="fm-deb" compact />}
 
   {d.etapes.length > 0 && (
     <section class="sec sec-sm on-dark pr-etapes" aria-labelledby="t-etapes">

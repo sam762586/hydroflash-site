@@ -1,0 +1,65 @@
+/** DÉBOUCHAGE À L'HYDROCUREUR : LES TROIS FORMULES (décision du 04/12/2026).
+ *
+ *  TEXTES REPRIS DU DEVIS À TROIS FORMULES DU LOGICIEL (version 3 des textes, 04/12/2026) : le site annonce,
+ *  mot pour mot, ce que le client lira sur le devis qu'il signe. Une modification se fait aux deux endroits.
+ *  Prix : entreprise.tarifs.formules (calcul dans src/lib/formules.ts). Garanties : CGV, art. 7 (src/data/cgv.ts).
+ *
+ *  Règle (CGV, art. 2.4) : Confort et Sérénité se choisissent uniquement à distance, avant l'arrivée du
+ *  technicien ; sur place, seule Essentiel peut être signée. */
+import { entreprise as e } from './entreprise';
+
+const mois = e.tarifs.formules.garantieMois;
+
+export type CleFormule = 'essentiel' | 'confort' | 'serenite';
+export type Formule = {
+  cle: CleFormule; nom: string; accroche: string; points: string[];
+  /** true : se signe aussi sur place ; false : uniquement à distance, avant l'arrivée du technicien. */
+  surPlace: boolean;
+  /** Garantie de réintervention gratuite (Sérénité) ; sinon la mention « non couvert ». */
+  garantie: { titre: string; texte: string } | null;
+};
+
+export const formules: Formule[] = [
+  {
+    cle: 'essentiel', nom: 'Essentiel', accroche: 'On débouche.', surPlace: true, garantie: null,
+    points: [
+      'Débouchage à l’hydrocureur haute pression',
+      'Déplacement et 1 h d’intervention inclus',
+      'Contrôle de l’écoulement avant de partir',
+    ],
+  },
+  {
+    cle: 'confort', nom: 'Confort', accroche: 'On débouche et on vérifie.', surPlace: false, garantie: null,
+    points: [
+      'Tout l’Essentiel',
+      'Passage caméra sur le tronçon débouché (jusqu’à 30 m)',
+      'Photos envoyées dès le lendemain de l’intervention',
+      'Vous savez si le bouchon risque de revenir, et pourquoi',
+    ],
+  },
+  {
+    cle: 'serenite', nom: 'Sérénité', accroche: 'On traite la cause, pas seulement le bouchon.', surPlace: false,
+    garantie: { titre: `Garantie ${mois} mois`, texte: 'Réintervention gratuite sur le tronçon traité, hors exclusions.' },
+    points: [
+      'Débouchage à l’hydrocureur',
+      'Curage du collecteur jusqu’au regard de branchement',
+      'Inspection caméra et rapport PDF',
+      'Schéma de principe et localisation de toutes les anomalies constatées',
+      'Trappe de visite offerte si nécessaire',
+    ],
+  },
+];
+
+export const textesFormules = {
+  /** Mention des formules sans garantie de réintervention (CGV, art. 7.2). */
+  nonCouvert: 'Nouveau bouchon après notre départ : non couvert.',
+  /** Règle « à distance » (CGV, art. 2.4). */
+  distanceTitre: 'Confort et Sérénité : uniquement à distance.',
+  distance: 'Elles se choisissent avant l’arrivée du technicien, par signature en ligne du devis envoyé par e‑mail ou SMS. Une fois le technicien sur place, seule la formule Essentiel peut être signée.',
+  distanceCourt: 'Uniquement à distance, avant notre arrivée',
+  surPlaceCourt: 'À distance ou sur place',
+  /** Sens du prix « Séparément » de la Sérénité. */
+  separement: 'total des prix de notre grille pour chaque prestation commandée seule (curage compté au minimum de la grille, 1 h) ; garantie non comptée.',
+  /** Prix fermes : la règle de la demi-heure supplémentaire ne s'applique pas à une formule. */
+  fermes: 'Prix fermes pour les prestations décrites, identiques à toute heure pour les particuliers. Toute prestation supplémentaire fait l’objet d’un nouveau devis.',
+};

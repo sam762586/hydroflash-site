@@ -6,6 +6,7 @@ import SousHero from '../../components/SousHero.astro';
 import ContactCta from '../../components/ContactCta.astro';
 import CalculateurPrix from '../../components/CalculateurPrix.astro';
 import Preuves from '../../components/Preuves.astro';
+import Formules from '../../components/Formules.astro';
 import Tbc from '../../components/Tbc.astro';
 import { FEUILLE_CONTENU, FEUILLE_BLOCS } from '../../lib/feuilles';
 import tarifsOrdi from '../../styles/pages/tarifs-ordinateur.css?url';
@@ -13,6 +14,7 @@ import tarifsMobile from '../../styles/pages/tarifs-mobile.css?url';
 import { entreprise as e } from '../../data/entreprise';
 import { schemaEntreprise } from '../../lib/schema';
 import { tauxParticulier, tvaReduiteActive, ttc, regleTva } from '../../lib/prix';
+import { prixFormules, garantieSerenite } from '../../lib/formules';
 
 const FEUILLE_TARIFS = { ordi: tarifsOrdi, mobile: tarifsMobile };
 const t = e.tarifs;
@@ -34,6 +36,8 @@ for (const p of t.prestations) {
 /* Exemple chiffré : débouchage à l'hydrocureur, zone A */
 const exemple = t.prestations.find((p) => p.nom.includes('hydrocureur'))!;
 const diag = t.prestations.find((p) => p.nom.startsWith('Diagnostic'))!;
+/* Débouchage à l'hydrocureur : trois formules (décision du 04/12/2026) — bloc <Formules /> sous la grille. */
+const avecFormules = prixFormules('a') !== null;
 ---
 <Base
   titre="Tarifs débouchage, curage et pompage | HYDROFLASH"
@@ -103,12 +107,15 @@ const diag = t.prestations.find((p) => p.nom.startsWith('Diagnostic'))!;
         </tbody>
       </table>
 
+      {avecFormules && <p class="note">Débouchage à l’hydrocureur&nbsp;: le prix de la grille est celui de la formule Essentiel. <a href="#formules">Voir les trois formules</a>, dont une garantie {garantieSerenite}.</p>}
       <p class="note">{t.regleDemiHeure}</p>
       <p class="note">{tvaReduiteActive
         ? <>{regleTva.conditions} {regleTva.justificatif} {regleTva.sinon} <a href="#tva">Les conditions en détail</a></>
         : <>Prix TTC avec la TVA à {t.tvaPct}&nbsp;%. <Tbc label={`TVA à ${t.tvaReduitePct} % pour les logements de plus de 2 ans : à confirmer par le comptable`} /></>}</p>
     </div>
   </section>
+
+  <Formules id="fm-tarifs" compact />
 
   <section class="sec sec-sm on-dark" aria-labelledby="t-maj">
     <div class="wrap c-grid2">
@@ -170,9 +177,15 @@ const diag = t.prestations.find((p) => p.nom.startsWith('Diagnostic'))!;
           <summary><span class="q-n">Q.04</span>Faites-vous des devis&nbsp;?<span class="tog" aria-hidden="true"></span></summary>
           <p class="ans">Oui, pour tout ce qui sort de la grille&nbsp;: détartrage, inspection de plus de 30&nbsp;ml, curage de réseau complet, contrats d'entretien pour les syndics et les professionnels. Décrivez-nous le réseau depuis la page <a href="/contact/">Contact</a> ou appelez-nous au <a class="tel" href={e.telephone.lien}>{e.telephone.affiche}</a>.</p>
         </details>
+        {avecFormules && (
+          <details>
+            <summary><span class="q-n">Q.05</span>Le débouchage est-il garanti&nbsp;?<span class="tog" aria-hidden="true"></span></summary>
+            <p class="ans">Avec la formule Sérénité, oui&nbsp;: si un nouveau bouchon se forme dans les {garantieSerenite} sur le tronçon traité, nous revenons gratuitement, hors exclusions (notamment&nbsp;: lingettes et autres corps étrangers, huiles et graisses de cuisson versées dans l'évier, défaut signalé dans notre rapport et non réparé, cause extérieure). Les formules Essentiel et Confort ne comprennent pas de réintervention gratuite. Dans tous les cas, un bouchon qui revient à cause d'un défaut de notre intervention est repris sans frais. Le détail figure à l'<a href="/cgv/#article-7">article&nbsp;7 de nos conditions générales de vente</a>.</p>
+          </details>
+        )}
         {tvaReduiteActive && (
           <details id="tva">
-            <summary><span class="q-n">Q.05</span>Pourquoi la TVA est-elle à {t.tvaReduitePct}&nbsp;% sur certaines lignes&nbsp;?<span class="tog" aria-hidden="true"></span></summary>
+            <summary><span class="q-n">{avecFormules ? 'Q.06' : 'Q.05'}</span>Pourquoi la TVA est-elle à {t.tvaReduitePct}&nbsp;% sur certaines lignes&nbsp;?<span class="tog" aria-hidden="true"></span></summary>
             <div class="ans prose">
               <p>Parce que la loi prévoit un taux réduit de {t.tvaReduitePct}&nbsp;% pour l'entretien des logements achevés depuis plus de deux&nbsp;ans (article 279-0 bis du code général des impôts). Il s'applique ici&nbsp;:</p>
               <ul>

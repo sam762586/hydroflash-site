@@ -1,0 +1,94 @@
+---
+/** « Trois façons de régler le problème » : les trois formules du débouchage à l'hydrocureur
+ *  (Essentiel, Confort, Sérénité) — décision du 04/12/2026.
+ *  Textes : src/data/formules.ts (ceux du devis à trois formules du logiciel). Prix : src/lib/formules.ts,
+ *  calculés depuis entreprise.tarifs, au centime près comme sur le devis. Aucun prix écrit en dur ici.
+ *  Prix TTC des particuliers, valables à toute heure. Styles : blocs-*.css (FEUILLE_BLOCS, préfixe .fm-).
+ *  Si une ligne de la grille dont dépendent les formules passe « sur devis », le bloc ne s'affiche pas. */
+import { entreprise as e } from '../data/entreprise';
+import { formules, textesFormules as T } from '../data/formules';
+import { prixFormules } from '../lib/formules';
+import { eur, regleTva } from '../lib/prix';
+
+interface Props {
+  id?: string;                 // préfixe d'identifiants, unique dans la page
+  numero?: string;             // numéro de section (« 03 »), pages numérotées
+  fond?: 'clair' | 'mist';
+  compact?: boolean;           // marges des pages intérieures (.sec-sm de FEUILLE_CONTENU)
+}
+const { id = 'fm', numero, fond = 'mist', compact = false } = Astro.props;
+
+const t = e.tarifs;
+const A = prixFormules('a');
+const B = prixFormules('b');
+const minuscule = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const tel = e.telephone.affiche.replace(/ /g, ' ');
+const pct = (n: number) => `${n} %`;
+
+/* Phrase TVA : dépend des taux réellement appliqués (10 % seulement si le taux réduit est confirmé). */
+const tva = A && (A.taux.debouchage !== A.taux.camera
+  ? `TVA à ${pct(A.taux.debouchage)} sur le débouchage et le curage dans un logement achevé depuis plus de deux ans, ${pct(A.taux.camera)} sur la caméra. ${regleTva.justificatif} Logement plus récent ou local professionnel : ${pct(A.taux.camera)} sur l’ensemble.`
+  : `TVA à ${pct(A.taux.debouchage)} comprise.`);
+/* L'économie de la Sérénité n'est annoncée dans le bandeau que si elle est la même dans les deux zones. */
+const memeEconomie = A && B && A.economie === B.economie;
+---
+{A && (
+  <section class:list={['sec', 'fm-sec', { 'sec-sm': compact, 'bg-mist': fond === 'mist' }]} id="formules" aria-labelledby={`${id}-t`}>
+    <div class="wrap">
+      <div class="sec-head fm-head reveal">
+        <div>
+          <p class="sec-label">{numero && <span class="sl-n">{numero} — </span>}Débouchage à l’hydrocureur</p>
+          <h2 class="h2" id={`${id}-t`}>Trois façons <em>de régler le problème</em></h2>
+        </div>
+        <p class="lead">Les trois formules débouchent votre canalisation. Elles diffèrent par ce que nous vérifions et ce que nous faisons en plus.</p>
+      </div>
+
+      <ul class="fm-grid reveal">
+        {formules.map((f) => (
+          <li class:list={['fm', `fm--${f.cle}`]}>
+            <div class="fm-tete">
+              <h3 class="fm-nom">{f.nom}</h3>
+              {f.cle === 'serenite' && A.economie > 0 && <p class="fm-eco mono">Économie {eur(A.economie)}</p>}
+            </div>
+            <p class="fm-acc">{f.accroche}</p>
+            <div class="fm-prix">
+              {f.cle === 'serenite' && A.economie > 0 && <p class="fm-sep">Séparément&nbsp;: <s>{eur(A.separement.ttc)}&nbsp;TTC</s></p>}
+              <p class="fm-px"><strong>{eur(A[f.cle].ttc)}</strong> <span>TTC</span></p>
+              <p class="fm-zb">Zone&nbsp;A ({t.zones[0].libelle}).{B && <> Zone&nbsp;B ({minuscule(t.zones[1].libelle)})&nbsp;: {eur(B[f.cle].ttc)}&nbsp;TTC.</>}</p>
+            </div>
+            <ul class="fm-pts">
+              {f.points.map((p) => <li>{p}</li>)}
+            </ul>
+            {f.garantie
+              ? <p class="fm-gar fm-gar--oui"><strong>{f.garantie.titre}</strong> {f.garantie.texte}</p>
+              : <p class="fm-gar">{T.nonCouvert}</p>}
+            <p class:list={['fm-mode', 'mono', { 'fm-mode--dist': !f.surPlace }]}>{f.surPlace ? T.surPlaceCourt : T.distanceCourt}</p>
+          </li>
+        ))}
+      </ul>
+
+      <div class="fm-regle reveal">
+        <div class="fm-regle-txt">
+          <h3>{T.distanceTitre}</h3>
+          <p>{T.distance}</p>
+        </div>
+        <ol class="fm-etapes">
+          <li><strong>Vous appelez</strong> et décrivez la situation.</li>
+          <li><strong>Vous recevez le devis</strong> par e‑mail ou SMS, avec les trois formules.</li>
+          <li><strong>Vous choisissez et signez en ligne</strong>, avant notre arrivée.</li>
+        </ol>
+        <a class="btn btn-call fm-regle-btn" href={e.telephone.lien}><svg class="ic" aria-hidden="true"><use class="u-d" href="#i-tel"/><use class="u-m" href="#i-tel-f"/></svg>Appeler le {tel}</a>
+      </div>
+
+      <ul class="fm-notes">
+        <li>{T.fermes}</li>
+        <li>Prix TTC des particuliers. {tva}</li>
+        {A.economie > 0 && <li><strong>Séparément</strong>&nbsp;: {T.separement}{!memeEconomie && B && <> En zone&nbsp;B&nbsp;: {eur(B.separement.ttc)}&nbsp;TTC séparément, soit {eur(B.economie)} d’économie.</>}</li>}
+        <li>Garantie de la formule Sérénité, exclusions et cas des autres formules&nbsp;: <a href="/cgv/#article-7">article&nbsp;7 de nos conditions générales de vente</a>.</li>
+        {A.trappe && <li><strong>Option</strong>&nbsp;: trappe de visite PVC Ø&nbsp;100, fournie et posée si absente, {eur(A.trappe.ttc)}&nbsp;TTC, à ajouter à Essentiel ou Confort (offerte dans Sérénité si nécessaire).</li>}
+        {A.manuel && <li>Le débouchage manuel (pompette, furet), sans camion hydrocureur, reste au prix de la <a href="/tarifs/#t-grille">grille</a>&nbsp;: {eur(A.manuel.ttc)}&nbsp;TTC en zone&nbsp;A. Il n’entre pas dans les formules.</li>}
+        <li>{t.tarifsPro} <a href="/professionnels/#tarifs-pros">Voir les tarifs professionnels</a></li>
+      </ul>
+    </div>
+  </section>
+)}

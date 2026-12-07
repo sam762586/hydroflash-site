@@ -15,9 +15,9 @@
     "node": ">=22.23.4"
   },
   "dependencies": {
-    "@astrojs/sitemap": "3.7.5",
+    "@astrojs/sitemap": "3.7.7",
     "@fontsource-variable/archivo": "5.3.0",
     "@fontsource/jetbrains-mono": "5.3.0",
-    "astro": "7.4.12"
+    "astro": "7.4.14"
   }
 }

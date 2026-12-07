@@ -1,5 +1,6 @@
 ---
-/* PROFESSIONNELS ET SYNDICS — syndics de copropriété, gestionnaires immobiliers, commerces et restauration.
+/* PROFESSIONNELS ET SYNDICS — syndics de copropriété, gestionnaires immobiliers, commerces et restauration,
+ * établissements privés (EHPAD, hôpitaux… : clientèle validée le 27/11/2026, même libellé que la plaquette).
  * Uniquement des informations confirmées (src/data/entreprise.ts) ; le reste passe par <Tbc /> et disparaît en production.
  * Devis détaillé = action principale dans le contenu (CONVERSION_UX § 4.1, exception « professionnels »).
  * Grille HT des professionnels (#tarifs-pros) depuis le 27/11/2026 : prix de base en semaine, source unique entreprise.tarifs. */
@@ -42,7 +43,7 @@ for (const p of lignesPro) {
   else categoriesPro.push({ nom: p.cat, lignes: [p] });
 }
 
-const description = `Colonnes, parties communes, cuisines : débouchage, curage, détartrage, passage caméra et entretien des réseaux pour syndics et pros, ${dispo} (76, 27).`;
+const description = `Colonnes, parties communes, cuisines : débouchage, curage, détartrage, passage caméra et entretien des réseaux pour syndics, pros et EHPAD, ${dispo} (76, 27).`;
 
 /* Prestations vues côté professionnels (textes propres à cette page) */
 const textesPro: Record<string, string> = {
@@ -89,18 +90,18 @@ const faq = [
 >
   <SousHero
     ariane={[{ label: 'Professionnels et syndics' }]}
-    surtitre="Syndics · Gestionnaires · Commerces"
+    surtitre="Syndics · Gestionnaires · Commerces · Établissements"
     titre="Professionnels et syndics"
     titreFin="De la colonne d’immeuble à la cuisine professionnelle."
-    intro={`Syndics de copropriété, gestionnaires immobiliers, commerces et restaurants&nbsp;: HYDROFLASH débouche, cure, détartre, inspecte et entretient vos réseaux d’assainissement ${zoneEn}, <strong>${dispo}${avecDevis}</strong>.`}
+    intro={`Syndics de copropriété, gestionnaires immobiliers, commerces, restaurants et établissements privés (EHPAD, hôpitaux…)&nbsp;: HYDROFLASH débouche, cure, détartre, inspecte et entretient vos réseaux d’assainissement ${zoneEn}, <strong>${dispo}${avecDevis}</strong>.`}
     picto="syndic"
   />
 
   <section class="sec sec-sm" aria-labelledby="t-profils">
     <div class="wrap">
       <div class="c-head">
-        <div><p class="sec-label">Nos clients professionnels</p><h2 class="h2" id="t-profils">Trois profils, <em>trois façons de travailler</em></h2></div>
-        <p class="lead">Les contraintes d’un syndic, d’un gestionnaire ou d’un restaurateur ne sont pas les mêmes. Voici ce que HYDROFLASH prend en charge pour chacun.</p>
+        <div><p class="sec-label">Nos clients professionnels</p><h2 class="h2" id="t-profils">Quatre profils, <em>quatre façons de travailler</em></h2></div>
+        <p class="lead">Les contraintes d’un syndic, d’un gestionnaire, d’un restaurateur ou d’un EHPAD ne sont pas les mêmes. Voici ce que HYDROFLASH prend en charge pour chacun.</p>
       </div>
       <div class="pro-profils reveal">
         <article class="pro-profil" aria-labelledby="t-syndics">
@@ -137,6 +138,17 @@ const faq = [
             <li>Entretien préventif pour espacer les incidents</li>
           </ul>
           <a class="pro-lien" href="/professionnels/restaurants/">Bac à graisse et registre <svg class="ic" aria-hidden="true"><use href="#i-ar"/></svg></a>
+        </article>
+        <article class="pro-profil pro-profil--dark" aria-labelledby="t-etablissements">
+          <img src="/img/pictos/etablissement-blanc.svg" alt="" width="56" height="56" decoding="async" />
+          <h3 id="t-etablissements">Établissements privés <span class="pro-profil-sub">EHPAD, hôpitaux…</span></h3>
+          <p>Résidents, patients, cuisine, lingerie&nbsp;: un établissement fonctionne jour et nuit, et une évacuation bouchée ne peut pas attendre.</p>
+          <ul class="checks">
+            <li>Débouchage et curage des évacuations, des colonnes et des collecteurs</li>
+            <li>Cuisines collectives&nbsp;: curage des canalisations chargées en graisses</li>
+            <li>Entretien planifié des réseaux et des postes de relevage</li>
+            <li>Un seul numéro, joignable {dispo}, et un compte rendu PDF après chaque intervention</li>
+          </ul>
         </article>
       </div>
       <p class="pro-relais">Plombier ou chauffagiste&nbsp;? <a href="/professionnels/plombiers-partenaires/">Quand il faut un camion hydrocureur ou une caméra, on prend le relais.</a></p>
@@ -258,7 +270,7 @@ const faq = [
     </div>
   </section>
 
-  <Faq items={faq} intro={'Syndics, gestionnaires, commerçants\u00a0: les réponses aux questions que vous vous posez avant de faire appel à nous.'} />
+  <Faq items={faq} intro={'Syndics, gestionnaires, commerçants, établissements\u00a0: les réponses aux questions que vous vous posez avant de faire appel à nous.'} />
 
   <ContactCta label="Devis professionnels" titreD={'Un réseau à inspecter, à entretenir ou à dépanner\u00a0?'} titreDem="Demandez un devis détaillé." titreM="Parlons de votre réseau." />
 </Base>

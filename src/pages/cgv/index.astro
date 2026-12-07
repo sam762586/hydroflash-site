@@ -1,0 +1,101 @@
+---
+/* CONDITIONS GÉNÉRALES DE VENTE — les mêmes que celles que le logiciel joint à chaque devis.
+   Texte et valeurs : src/data/cgv.ts (source unique : src/data/entreprise.ts). Rien n'est rédigé ici.
+   Une valeur non arrêtée s'affiche « à compléter » en préproduction ; en production, la mise en ligne est
+   refusée tant qu'il en reste (champsObligatoiresProduction : mediateur, assuranceRcPro, cgv, adresse).
+   Ancres : #article-1 … #article-10 (les formules renvoient à #article-7), #retractation. */
+import Base from '../../layouts/Base.astro';
+import SousHero from '../../components/SousHero.astro';
+import { FEUILLE_CONTENU } from '../../lib/feuilles';
+import { PROD } from '../../lib/env';
+import { cgv, formulaireRetractation as F } from '../../data/cgv';
+import legalOrdi from '../../styles/pages/legal-ordinateur.css?url';
+import legalMobile from '../../styles/pages/legal-mobile.css?url';
+
+const echapper = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/* Typographie française : espaces insécables avant ; : ? ! », après «, entre un nombre et son unité. */
+const typo = (s: string) => s
+  .replace(/ ([;:?!»])/g, ' $1')
+  .replace(/« /g, '« ')
+  .replace(/(\d) (%|€|h\b|km\b|m\b|mois\b|jours\b|ans\b)/g, '$1 $2')
+  .replace(/(art\.|n°) /g, '$1 ');
+/** Texte des CGV → HTML : **gras**, {{valeur à compléter}} (étiquette en préproduction, rien en production). */
+const riche = (s: string) => typo(echapper(s))
+  .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+  .replace(/\{\{(.+?)\}\}/g, (_m, repere: string) => (PROD ? '' : `<span class="tbc tbc-wrap" data-tbc>à compléter : ${repere}</span>`));
+
+/* Ce qui reste à arrêter (rappel affiché en préproduction seulement). */
+const textes = [
+  cgv.version,
+  ...cgv.articles.flatMap((a) => a.blocs.flatMap((b) => [b.p ?? '', b.cadre ?? '', ...(b.ul ?? [])])),
+  ...F.mentions.map((m) => m.texte),
+];
+const manquants = [...new Set(textes.flatMap((x) => [...x.matchAll(/\{\{(.+?)\}\}/g)].map((m) => m[1])))];
+
+const sommaire = [
+  ...cgv.articles.map((a) => ({ id: `article-${a.n}`, label: `${a.n}. ${a.titre}` })),
+  { id: 'retractation', label: F.titre },
+];
+---
+<Base
+  titre="Conditions générales de vente | HYDROFLASH"
+  description="Conditions générales de vente HYDROFLASH : devis, prix, paiement, droit de rétractation, garantie de la formule Sérénité, réclamations et médiation."
+  feuilles={[FEUILLE_CONTENU, { ordi: legalOrdi, mobile: legalMobile }]}
+>
+  <SousHero
+    ariane={[{ label: 'Conditions générales de vente' }]}
+    surtitre="Informations légales"
+    titre="Conditions générales de vente"
+    intro="Les conditions qui s’appliquent à nos interventions&nbsp;: devis, prix, paiement, droit de rétractation, garanties, réclamations. Ce sont celles qui vous sont remises avec chaque devis."
+    actions={false}
+    compact
+  />
+
+  <section class="sec sec-sm lg-body" aria-label="Conditions générales de vente">
+    <div class="wrap lg-grid">
+      <nav class="lg-toc" aria-labelledby="toc-t">
+        <p class="lg-toc-t" id="toc-t">Sommaire</p>
+        <ol>{sommaire.map((s) => <li><a href={`#${s.id}`}>{s.label}</a></li>)}</ol>
+        <p class="lg-maj">Version en vigueur au <span set:html={riche(cgv.version)} /></p>
+      </nav>
+
+      <div class="prose">
+        <p class="cgv-objet">{cgv.objet}</p>
+        {!PROD && manquants.length > 0 && (
+          <p class="note cgv-reste"><span class="tbc tbc-wrap" data-tbc>Préproduction — reste à compléter avant la mise en ligne publique&nbsp;: {manquants.join(' ; ')}.</span></p>
+        )}
+
+        {cgv.articles.map((a) => (
+          <>
+            <h2 id={`article-${a.n}`}>Article {a.n} — {a.titre}</h2>
+            {a.blocs.map((b) => (b.cadre ? (
+              <div class="cgv-cadre">
+                <p set:html={riche(b.cadre)} />
+                {b.ul && <ul>{b.ul.map((li) => <li set:html={riche(li)} />)}</ul>}
+              </div>
+            ) : (
+              <>
+                {b.p && <p set:html={riche(b.p)} />}
+                {b.ul && <ul>{b.ul.map((li) => <li set:html={riche(li)} />)}</ul>}
+              </>
+            )))}
+          </>
+        ))}
+
+        <h2 id="retractation">{F.titre}</h2>
+        <div class="cgv-form">
+          <p>{F.intro}</p>
+          {F.mentions.map((m) => (
+            <div class="cgv-mention">
+              <p set:html={riche(m.texte)} />
+              {Array.from({ length: m.lignes }).map(() => <span class="cgv-ligne" aria-hidden="true"></span>)}
+            </div>
+          ))}
+          <p class="note">{F.note}</p>
+        </div>
+        <h3>{F.savoirTitre}</h3>
+        <ul>{F.savoir.map((li) => <li set:html={riche(li)} />)}</ul>
+      </div>
+    </div>
+  </section>
+</Base>
