@@ -1,0 +1,64 @@
+# Surveillance quotidienne du site, du logiciel et des e-mails HYDROFLASH (agent 4).
+# Chaque matin vers 6 h 45 (heure de Paris) : site en ligne, certificat, scripts PHP, logiciel, MX/SPF/DMARC.
+# En cas d'alerte : le contrôle échoue (GitHub envoie un e-mail au propriétaire) et une issue « Alerte surveillance »
+# est ouverte ou complétée avec le détail. Elle se ferme toute seule quand tout redevient normal.
+# Aucun secret n'est utilisé : le contrôle ne fait que regarder le site de l'extérieur, comme un visiteur.
+name: Surveillance
+
+on:
+  schedule:
+    - cron: '43 5 * * *'   # 5 h 43 UTC = 6 h 43 en hiver, 7 h 43 en été
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  controler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Installer Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+
+      - name: Contrôles
+        id: ctrl
+        run: |
+          set +e
+          node scripts/surveillance.mjs
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat surveillance.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Ouvrir ou compléter l'issue d'alerte
+        if: steps.ctrl.outputs.code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label surveillance --json number --jq '.[0].number')
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body-file surveillance.md
+          else
+            gh label create surveillance --repo "$GITHUB_REPOSITORY" --color D93F0B --description "Alertes de la surveillance quotidienne" 2>/dev/null || true
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "Alerte surveillance" --label surveillance --body-file surveillance.md
+          fi
+
+      - name: Fermer l'issue d'alerte si tout est revenu à la normale
+        if: steps.ctrl.outputs.code == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label surveillance --json number --jq '.[].number'); do
+            gh issue close "$n" --repo "$GITHUB_REPOSITORY" --comment "✅ Tout est revenu à la normale."
+          done
+
+      - name: Signaler l'échec
+        if: steps.ctrl.outputs.code != '0'
+        run: exit 1

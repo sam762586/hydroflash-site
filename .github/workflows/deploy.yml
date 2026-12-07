@@ -106,6 +106,32 @@ jobs:
           print('Mot de passe et noindex appliques')
           PY
 
+      # Configuration des agents IA (assistant du site, api/ia.php), écrite HORS du site, à côté de config-mail.php.
+      # La clé vient du secret GitHub ANTHROPIC_API_KEY : elle n'est jamais dans le dépôt.
+      # Sans ce secret, rien n'est envoyé et la configuration déjà présente sur le serveur reste telle quelle.
+      - name: Configuration des agents IA
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::warning::Secret ANTHROPIC_API_KEY absent : config-ia.php n'est pas mis à jour."
+            exit 0
+          fi
+          umask 077
+          python3 - <<'PYCFG'
+          import os, hashlib
+          cle = os.environ['ANTHROPIC_API_KEY'].strip()
+          assert cle.startswith('sk-ant-'), 'ANTHROPIC_API_KEY ne ressemble pas à une clé Anthropic'
+          esc = lambda v: v.replace('\\', '\\\\').replace("'", "\\'")
+          # Secret des compteurs (empreinte des adresses IP) : dérivé de la clé, stable d'une mise en ligne à l'autre.
+          sel = hashlib.sha256(('hydroflash-ip:' + cle).encode()).hexdigest()
+          open('config-ia.php', 'w', encoding='utf-8').write(
+              "<?php\n// Écrit par la mise en ligne automatique (GitHub Actions). Ne pas modifier à la main :\n"
+              "// changer le secret ANTHROPIC_API_KEY du dépôt, puis relancer la mise en ligne.\n"
+              "return ['anthropic_cle' => '" + esc(cle) + "', 'secret' => '" + sel + "'];\n")
+          PYCFG
+          echo "config-ia.php préparé"
+
       - name: Envoyer sur OVH par SFTP
         env:
           # lftp lit LFTP_PASSWORD de lui-même (--env-password) : le mot de passe n'est plus
@@ -134,5 +160,6 @@ jobs:
             set net:timeout 30;
             open --user uzdjkzv --env-password sftp://ftp.cluster129.hosting.ovh.net;
             put -O . .htpasswd-hydroflash;
+            $( [ -f config-ia.php ] && echo 'put -O . config-ia.php; chmod 600 config-ia.php;' )
             mirror -R --delete --parallel=4 --verbose=1 dist/ www/;
           "
