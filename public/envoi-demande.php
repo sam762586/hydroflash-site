@@ -64,6 +64,7 @@ function hf_config(): array
         'photo_cote_max' => 2000,
         'photo_qualite' => 82,
         'secours_actif' => false,
+        'file_logiciel' => true,
         'secours_jours' => 30,
         'envoi' => 'mail',
         'mail_option_f' => true,
@@ -721,6 +722,50 @@ function hf_secours(array $cfg, ?string $fichier, array $d, bool $photo, ?bool $
     }
 }
 
+/* ===================================================================== File d'attente du logiciel de devis */
+
+/** Dossier où les demandes attendent d'être reprises par le logiciel : hf-prive/file-logiciel, hors du site
+ *  (le même dossier privé que celui des scripts api/, que lit api/demandes.php). */
+function hf_dossier_file(array $cfg): string
+{
+    // Emplacement fixe : api/demandes.php (lu par le logiciel) cherche les demandes au même endroit.
+    return dirname(__DIR__) . '/hf-prive/file-logiciel';
+}
+
+/**
+ * Met la demande de côté pour le logiciel de devis (bandeau « Demandes reçues par le site » au bureau).
+ * Une fiche JSON, plus la photo à part. Effacées dès que le bureau les marque « traitées » dans le logiciel,
+ * et au plus tard après 30 jours. Ne bloque jamais l'envoi de la demande.
+ */
+function hf_file_logiciel(array $cfg, array $d, ?array $photo): void
+{
+    if (empty($cfg['file_logiciel'])) {
+        return;
+    }
+    try {
+        $dossier = hf_dossier_file($cfg);
+        hf_dossier($dossier);
+        $limite = time() - 30 * 86400;
+        foreach (glob($dossier . '/*.{json,jpg}', GLOB_BRACE) ?: [] as $f) {
+            if (@filemtime($f) < $limite) {
+                @unlink($f);
+            }
+        }
+        $id = date('Ymd-His') . '-' . bin2hex(random_bytes(6));
+        $ancien = umask(0077);
+        if ($photo !== null) {
+            file_put_contents($dossier . '/' . $id . '.jpg', $photo['donnees'], LOCK_EX);
+        }
+        $fiche = ['id' => $id, 'recue' => date(DATE_ATOM), 'nom' => $d['nom'], 'tel' => $d['tel']['affiche'], 'telE164' => $d['tel']['e164'],
+            'cp' => $d['cp'], 'type' => $d['type'], 'urgent' => $d['urgent'], 'message' => $d['message'], 'origine' => $d['origine'],
+            'photo' => $photo !== null];
+        file_put_contents($dossier . '/' . $id . '.json', json_encode($fiche, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+        umask($ancien);
+    } catch (Throwable $e) {
+        error_log('[hydroflash] file d\'attente du logiciel indisponible : ' . $e->getMessage());
+    }
+}
+
 /* ===================================================================== Purge (ligne de commande) */
 
 if (PHP_SAPI === 'cli') {
@@ -802,6 +847,7 @@ try {
     [$sujet, $entetes, $corps] = hf_message($cfg, $demande, $photo);
 
     $copie = hf_secours($cfg, null, $demande, $photo !== null, null);
+    hf_file_logiciel($cfg, $demande, $photo);
     try {
         hf_envoyer($cfg, $sujet, $entetes, $corps);
     } catch (Throwable $e) {

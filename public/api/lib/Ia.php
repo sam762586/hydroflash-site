@@ -211,3 +211,27 @@ function hf_envoyer(array $mail, string $dest, string $sujet, string $corps, str
         return false;
     }
 }
+
+/* ---------- File d'attente du logiciel (même dossier et même format que envoi-demande.php) ---------- */
+
+/**
+ * Met une demande de l'assistant de côté pour le logiciel : elle apparaît au bureau dans le bandeau
+ * « Demandes reçues par le site » (api/demandes.php), comme une demande du formulaire.
+ * Seulement si le formulaire l'a activé (config-hydroflash.php : 'file_logiciel' => true). Ne bloque jamais.
+ */
+function hf_ia_file_logiciel(array $fiche): void {
+    $cfg = hf_config_hors_site('config-hydroflash.php', false);
+    if (empty($cfg['file_logiciel'])) return;
+    try {
+        $dossier = dirname(__DIR__, 3) . '/hf-prive/file-logiciel';
+        if (!is_dir($dossier)) @mkdir($dossier, 0700, true);
+        if (!is_dir($dossier) || !is_writable($dossier)) return;
+        $id = date('Ymd-His') . '-' . bin2hex(random_bytes(6));
+        $ancien = umask(0077);
+        file_put_contents($dossier . '/' . $id . '.json', json_encode(['id' => $id, 'recue' => date(DATE_ATOM)] + $fiche + ['photo' => false],
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+        umask($ancien);
+    } catch (\Throwable $e) {
+        error_log('[hydroflash] assistant : file d\'attente du logiciel indisponible : ' . $e->getMessage());
+    }
+}

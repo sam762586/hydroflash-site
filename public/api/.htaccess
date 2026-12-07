@@ -15,9 +15,9 @@
 </IfModule>
 
 # 2. Reautoriser le script d'envoi, celui de l'accuse de reception des retractations (accuse.php)
-#    et ceux des agents IA (assistant.php : assistant du site ; ia.php : ITV et relances du logiciel),
-#    refuses par la regle generale de la racine.
-<FilesMatch "^(envoi|accuse|assistant|ia)\.php$">
+#    celui des demandes du site lues par le logiciel (demandes.php) et ceux des agents IA
+#    (assistant.php : assistant du site ; ia.php : ITV et relances du logiciel), refuses par la regle generale de la racine.
+<FilesMatch "^(envoi|accuse|demandes|assistant|ia)\.php$">
   <IfModule mod_authz_core.c>
     Require all granted
   </IfModule>

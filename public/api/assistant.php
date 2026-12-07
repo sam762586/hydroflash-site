@@ -97,6 +97,7 @@ $outil = [
             'ville' => ['type' => 'string'],
             'type_client' => ['type' => 'string', 'enum' => ['particulier', 'professionnel']],
             'probleme' => ['type' => 'string', 'description' => 'Description du problème, avec les détails donnés'],
+            'type_probleme' => ['type' => 'string', 'enum' => ['Bouchon', 'Curage', 'Détartrage', 'Passage caméra', 'Pompage', 'Entretien des réseaux', 'Pompe de relevage', 'Autre']],
             'prestation_probable' => ['type' => 'string', 'description' => 'Prestation de la grille qui semble correspondre'],
             'formule_souhaitee' => ['type' => 'string', 'enum' => ['', 'Essentiel', 'Confort', 'Sérénité']],
             'zone' => ['type' => 'string', 'enum' => ['A', 'B', 'à confirmer']],
@@ -158,6 +159,18 @@ if ($appel && $appel[0] === 'transmettre_demande') {
             . "— Conversation complète —\n\n" . mb_substr($transcription, 0, 15000)
             . "\n(Ces informations ont été transmises avec l’accord du client, pour être rappelé. À ne pas conserver au-delà du traitement de la demande.)";
         $transmis = hf_envoyer($mail, (string)$cfg['destinataire'], $sujet, $corps, $s('email', 160));
+        /* Même demande dans le bandeau « Demandes reçues par le site » du logiciel (si la file est activée). */
+        $e164 = str_starts_with($chiffres, '33') ? '+' . $chiffres : '+33' . substr($chiffres, 1);
+        $typeP = $s('type_probleme', 40);
+        hf_ia_file_logiciel([
+            'nom' => $s('nom', 120), 'tel' => $telClient, 'telE164' => $e164, 'cp' => $s('code_postal', 10),
+            'type' => in_array($typeP, ['Bouchon', 'Curage', 'Détartrage', 'Passage caméra', 'Pompage', 'Entretien des réseaux', 'Pompe de relevage', 'Autre'], true) ? $typeP : 'Non précisé',
+            'urgent' => $urg === 'immédiate',
+            'message' => mb_substr('[Assistant du site] ' . $s('probleme', 1500) . ' — Adresse : ' . trim($s('adresse', 200) . ', ' . $s('code_postal', 10) . ' ' . $s('ville', 80), ', ')
+                . ($s('formule_souhaitee', 20) ? ' — Formule : ' . $s('formule_souhaitee', 20) : '') . ($s('prix_annonce', 200) ? ' — Prix annoncé : ' . $s('prix_annonce', 200) : '')
+                . ($s('creneau', 200) ? ' — Créneau : ' . $s('creneau', 200) : '') . ($s('email', 160) ? ' — E-mail : ' . $s('email', 160) : ''), 0, 3000),
+            'origine' => $page !== '' ? $page : '/',
+        ]);
         hf_journal($prive, [$transmis ? 'ASSIST-DEMANDE' : 'ASSIST-DEMANDE-ECHEC', $ip, $s('code_postal', 10), $urg]);
         $texte = $transmis
             ? 'C’est transmis ✅ Notre équipe vous rappelle au ' . $telClient . ($urg === 'immédiate' ? ' dans les plus brefs délais' : ' rapidement') . '. Si c’est urgent ou si l’eau déborde, appelez-nous directement au ' . $tel . '.'
