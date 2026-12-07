@@ -7,7 +7,9 @@
 #    numero et a chaque demande envoyee. Doit repondre sans mot de passe.
 #    Il n'ecrit que des compteurs (aucun cookie, aucune adresse IP) et ne renvoie
 #    jamais de contenu.
-<Files "enregistrer.php">
+#    recap.php : appele le 1er du mois par GitHub Actions ; envoie a l'entreprise, une seule
+#    fois, le recapitulatif du mois ecoule. Il ne renvoie aucun chiffre a l'appelant.
+<FilesMatch "^(enregistrer|recap)\.php$">
   <IfModule mod_authz_core.c>
     Require all granted
   </IfModule>
@@ -16,7 +18,7 @@
     Order deny,allow
     Allow from all
   </IfModule>
-</Files>
+</FilesMatch>
 
 # 2. rapport.php : les chiffres de l'entreprise. Mot de passe exige, aujourd'hui
 #    comme apres la mise en ligne publique du site (ce bloc ne depend pas de
@@ -38,7 +40,7 @@
 </Files>
 
 # 3. Rien d'autre n'est servi depuis ce dossier.
-<FilesMatch "^(?!enregistrer\.php$|rapport\.php$).*$">
+<FilesMatch "^(?!enregistrer\.php$|rapport\.php$|recap\.php$).*$">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>
