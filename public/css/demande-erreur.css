@@ -1,0 +1,6 @@
+/* Page « Demande non envoyée » (envoi-demande.php). Fichier séparé : la politique de sécurité du site (CSP) refuse les styles en ligne. */
+body{margin:0;background:#F2F3F5;color:#14161A;font:18px/1.55 Arial,sans-serif}
+main{max-width:36em;margin:8vh auto;padding:24px}
+h1{font-size:30px;line-height:1.1;margin:0 0 16px}
+a{color:#C2470A;font-weight:700}
+.btn{display:inline-block;margin:18px 0 8px;padding:14px 22px;border-radius:999px;background:#F26A1B;color:#14161A;text-decoration:none}

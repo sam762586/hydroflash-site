@@ -19,10 +19,11 @@ const typo = (s: string) => s
   .replace(/« /g, '« ')
   .replace(/(\d) (%|€|h\b|km\b|m\b|mois\b|jours\b|ans\b)/g, '$1 $2')
   .replace(/(art\.|n°) /g, '$1 ');
-/** Texte des CGV → HTML : **gras**, {{valeur à compléter}} (étiquette en préproduction, rien en production). */
+/** Texte des CGV → HTML : **gras**, {{valeur à compléter}} (étiquette en préproduction ; en production,
+    repère caché `data-tbc-prod` que scripts/verifier-production.mjs détecte : mise en ligne publique refusée). */
 const riche = (s: string) => typo(echapper(s))
   .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-  .replace(/\{\{(.+?)\}\}/g, (_m, repere: string) => (PROD ? '' : `<span class="tbc tbc-wrap" data-tbc>à compléter : ${repere}</span>`));
+  .replace(/\{\{(.+?)\}\}/g, (_m, repere: string) => (PROD ? `<span hidden data-tbc-prod data-repere="${repere}"></span>` : `<span class="tbc tbc-wrap" data-tbc>à compléter : ${repere}</span>`));
 
 /* Ce qui reste à arrêter (rappel affiché en préproduction seulement). */
 const textes = [

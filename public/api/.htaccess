@@ -34,7 +34,7 @@
 # puis le supprimer de nouveau.
 
 # 3. Le dossier lib/ ne doit jamais etre servi directement.
-<FilesMatch "^(PHPMailer|SMTP|Exception)\.php$">
+<FilesMatch "^(PHPMailer|SMTP|Exception|Garde)\.php$">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>

@@ -112,7 +112,7 @@ const sommaire = [
         <dl class="kv">
           <dt>Photographies d'illustration</dt>
           <dd>
-            <p>Photos libres issues de Pexels (licence Pexels). Ce sont des images d'illustration&nbsp;: aucune ne montre une intervention réalisée par HYDROFLASH. <Tbc label="licence à revérifier" /></p>
+            <p>Photos libres issues de Pexels (licence Pexels). Ce sont des images d'illustration&nbsp;: aucune ne montre une intervention réalisée par HYDROFLASH.{!PROD && <> <Tbc label="licence à revérifier" /></>}</p>
             <ul>{photos.map((p) => <li><a href={p.url} rel="noopener">{p.titre}</a></li>)}</ul>
           </dd>
           <dt>Véhicule HYDROFLASH</dt>

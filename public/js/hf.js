@@ -158,7 +158,11 @@
       fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } })
         .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
         .then(function (j) {
-          if (j && j.ok) { location.href = j.redirect || '/contact/merci/'; return; }
+          if (j && j.ok) {
+            // Redirection limitée aux pages du site (chemin « /… », jamais « //autre-site » ni une adresse complète).
+            var r = typeof j.redirect === 'string' && /^\/(?![\/\\])/.test(j.redirect) ? j.redirect : '/contact/merci/';
+            location.href = r; return;
+          }
           say('is-err', (j && j.message) || 'L\'envoi n\'a pas abouti. Appelez-nous directement au <a href="' + TEL + '">' + NUM + '</a>.');
         })
         .catch(function () { say('is-err', 'L\'envoi n\'a pas abouti. Appelez-nous directement au <a href="' + TEL + '">' + NUM + '</a>.'); })

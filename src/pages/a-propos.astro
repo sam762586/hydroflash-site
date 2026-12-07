@@ -19,30 +19,32 @@ import vehiculeLivraison from '../assets/photos/vehicule-livraison.webp';
 const dispo = e.disponibilite.libelle.replace(/(\d) /g, '$1\u00a0');
 const f = e.fondateurs;
 /** Chiffres communiqués par HYDROFLASH : 40 ans cumulés, plus de 63 000 heures.
-    Le détail par personne n'est plus affiché (choix du 20/11/2026). */
+    Le détail par personne n'est plus affiché (choix du 20/11/2026). Audit du 07/12/2026 : les trois parcours
+    totalisent 39 ans → « près de 40 ans d'expérience cumulée » ; les heures sont de l'expérience cumulée, acquise
+    avant HYDROFLASH (activité lancée début 2027), et non des heures « sur le terrain » pour HYDROFLASH. */
 const cumul = f.experience.annees;
 const heures = f.experience.heures.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, '\u00a0');
 ---
 <Base
-  titre={`À propos : ${cumul} ans d'expérience en assainissement | HYDROFLASH`}
-  description={`Trois professionnels de l'assainissement près de Rouen, ${cumul} ans d'expérience cumulée et plus de ${heures} heures de terrain. Débouchage, curage et caméra en Seine-Maritime et dans l'Eure, ${dispo}.`}
+  titre={`À propos : près de ${cumul} ans d'expérience cumulée | HYDROFLASH`}
+  description={`Trois professionnels de l'assainissement, près de ${cumul} ans d'expérience cumulée. Débouchage, curage et caméra à Rouen, en Seine-Maritime et dans l'Eure.`}
   feuilles={[FEUILLE_CONTENU, { ordi: contactOrdi, mobile: contactMobile }]}
   jsonld={schemaEntreprise()}
 >
   <SousHero
     ariane={[{ label: 'À propos' }]}
-    surtitre={`À propos · ${cumul} ans d'expérience`}
+    surtitre={`À propos · près de ${cumul} ans d'expérience cumulée`}
     titre={'HYDROFLASH\u00a0: pas de sous-traitance,'}
     titreFin="que des experts du terrain."
-    intro={`Trois professionnels de l'assainissement, ${cumul}&nbsp;ans d'expérience cumulée et plus de ${heures}&nbsp;heures de travail dans ce domaine. Techniciens, chefs d'équipe ou responsables techniques, nous avons décidé de mettre l'ensemble de nos connaissances, de nos compétences et de notre expérience à votre service.`}
+    intro={`Trois professionnels de l'assainissement, près de ${cumul}&nbsp;ans d'expérience cumulée et plus de ${heures}&nbsp;heures de travail dans ce domaine. Techniciens, chefs d'équipe ou responsables techniques, nous avons décidé de mettre l'ensemble de nos connaissances, de nos compétences et de notre expérience à votre service.`}
     picto="technicien"
   />
 
   <section class="sec sec-xs" aria-label="HYDROFLASH en chiffres">
     <div class="wrap">
       <ul class="ap-stats">
-        <li><b>{cumul}</b><span>ans d'expérience cumulée</span><em>dans l'assainissement</em></li>
-        <li><b>{heures}</b><span>heures sur le terrain</span><em>à trois, depuis nos débuts</em></li>
+        <li><b>{cumul}</b><span>ans d'expérience cumulée</span><em>près de {cumul}&nbsp;ans, à trois</em></li>
+        <li><b>{heures}</b><span>heures d'expérience cumulée</span><em>à trois, au fil de nos parcours</em></li>
         <li><b>24/7</b><span>jour, nuit et week-end</span><em>un seul numéro</em></li>
         <li><b>2</b><span>départements couverts</span><em>Seine-Maritime et Eure</em></li>
       </ul>
@@ -55,14 +57,14 @@ const heures = f.experience.heures.toLocaleString('fr-FR').replace(/\u202f|\u00a
         <p class="sec-label">Pourquoi HYDROFLASH</p>
         <h2 class="h2" id="t-qui">Trois experts, <em>une même conviction</em></h2>
         <div class="prose ap-prose">
-          <p>À trois, nous cumulons {cumul}&nbsp;ans d'expérience et plus de {heures}&nbsp;heures de travail dans l'assainissement, comme technicien, chef d'équipe et responsable technique. Nous avons accompagné des bailleurs sociaux, des syndics, des entreprises et des particuliers.</p>
+          <p>À trois, nous cumulons près de {cumul}&nbsp;ans d'expérience et plus de {heures}&nbsp;heures de travail dans l'assainissement, comme technicien, chef d'équipe et responsable technique. Au fil de ces parcours, nous avons travaillé pour des bailleurs sociaux, des syndics, des entreprises et des particuliers.</p>
           <p>Cette expérience nous a convaincus de ce qui compte vraiment pour un client&nbsp;: connaître le prix avant l'intervention, bénéficier d'un travail bien fait, et pouvoir joindre quelqu'un qui connaît le sujet. <strong>C'est la promesse au cœur de HYDROFLASH.</strong></p>
-          <p>Pour la tenir, nous avons investi dans un camion et du matériel de dernière génération. Nos prix sont <a href="/tarifs/">affichés en ligne</a> et vous avez toujours quelqu'un au bout du fil. Nous couvrons la <a href="/zones-intervention/seine-maritime-76/">Seine-Maritime (76)</a> et l'<a href="/zones-intervention/eure-27/">Eure (27)</a>, {dispo}.</p>
+          <p>Pour la tenir, nous avons investi dans notre propre véhicule d'intervention et dans du matériel professionnel. Nos prix sont <a href="/tarifs/">affichés en ligne</a> et vous avez toujours quelqu'un au bout du fil. Nous couvrons la <a href="/zones-intervention/seine-maritime-76/">Seine-Maritime (76)</a> et l'<a href="/zones-intervention/eure-27/">Eure (27)</a>, {dispo}.</p>
           <p>Au bout du fil&nbsp;? L'un d'entre nous. Sur le terrain&nbsp;? L'un d'entre nous aussi. Du premier appel au rendez-vous, jusqu'à la réalisation de la prestation, vous avez affaire aux mêmes personnes&nbsp;: <strong>pas de standard, pas d'intermédiaire, pas de sous-traitant.</strong></p>
         </div>
       </div>
       <dl class="kv ap-kv">
-        <dt>Expérience</dt><dd>{cumul}&nbsp;ans cumulés et plus de {heures}&nbsp;heures dans l'assainissement</dd>
+        <dt>Expérience</dt><dd>Près de {cumul}&nbsp;ans d'expérience cumulée et plus de {heures}&nbsp;heures de travail dans l'assainissement</dd>
         <dt>Métier</dt><dd>Assainissement&nbsp;: débouchage, curage, détartrage, passage caméra, pompage, entretien des réseaux</dd>
         <dt>Zone</dt><dd>{e.zone.libelle}</dd>
         <dt>Disponibilité</dt><dd>Intervention {dispo}</dd>

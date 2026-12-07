@@ -26,6 +26,7 @@ import { FEUILLE_CONTENU, FEUILLE_BLOCS } from '../lib/feuilles';
 import { garantieSerenite } from '../lib/formules';
 import { schemaService } from '../lib/schema';
 import { PROD } from '../lib/env';
+import { cameraAvantDetartrage } from '../lib/prix';
 import { services } from '../data/services';
 import { entreprise as e } from '../data/entreprise';
 import cssOrdi from '../styles/pages/prestation-ordinateur.css?url';
@@ -109,6 +110,7 @@ const infos: Info[] = [
   ...(d.slug === 'pompage-vidange' ? [e.typesOuvragesPompage ? { k: 'Ouvrages', v: e.typesOuvragesPompage } : { k: 'Types d\'ouvrages', tbc: true },
     { k: 'Traçabilité', v: e.documentsPompage }] : []),
   ...(d.slug === 'entretien-reseaux-assainissement' ? [{ k: 'Contrat d\'entretien', v: e.contratEntretien }] : []),
+  ...(d.slug === 'detartrage-canalisation' ? [cameraAvantDetartrage ? { k: 'Passage caméra préalable', v: cameraAvantDetartrage } : { k: 'Passage caméra préalable facturé ou non', tbc: true }] : []),
   ...(d.slug === 'entretien-pompe-de-relevage' ? [{ k: 'Prix', v: 'Sur devis, selon le poste' }] : []),
   e.principeFacturation ? { k: 'Tarifs', v: e.principeFacturation } : { k: 'Tarifs', tbc: true },
   ...(e.devisAvantIntervention === null ? [{ k: 'Devis avant intervention', tbc: true }] : []),

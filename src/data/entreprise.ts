@@ -74,6 +74,8 @@ export const entreprise = {
     notesPro: ['Inspection caméra au-delà de 30\u00a0ml\u00a0: sur devis.', 'Technicien supplémentaire\u00a0: facturé selon les mêmes modalités.'],
     tvaPro: 'Prix hors taxes. TVA en sus\u00a0: 20\u00a0%, ou 10\u00a0% pour le débouchage, le curage, le détartrage et l\u2019entretien des réseaux de locaux d\u2019habitation achevés depuis plus de deux ans (mention certifiée sur le devis ou la facture).',
     regleDemiHeure: 'Au-delà de la première heure incluse, toute demi-heure entamée est facturée 50\u00a0% du prix de la prestation.',
+    /** Même règle, en chiffre, pour la mention courte des suppléments (src/lib/prix.ts). À garder en phase. */
+    demiHeurePct: 50,
     /** DÉBOUCHAGE À L'HYDROCUREUR EN TROIS FORMULES : Essentiel, Confort, Sérénité (décision du 04/12/2026).
         Mêmes prix que le devis à trois formules du logiciel (version 3 des textes, 04/12/2026 ; textes : src/data/formules.ts).
         Le débouchage manuel reste hors formules (ligne de la grille ci-dessus).
@@ -91,7 +93,7 @@ export const entreprise = {
       garantieMois: 3,
     },
   },
-  rappel: 'immédiat', // demande « Être rappelé »
+  rappel: 'immédiat', // demande « Être rappelé » : confirmé par le client le 18/11/2026 (CLAUDE.md, règle 3)
   zone: {
     libelle: 'Seine-Maritime (76) et Eure (27)',
     departements: [
@@ -119,6 +121,10 @@ export const entreprise = {
   /** Livrable de l'inspection caméra. Confirmé le 20/11/2026 : rapport PDF par e-mail,
       clé USB seulement sur demande (auparavant : photos remises sur clé USB). */
   passageCamera: { livrable: 'Un rapport complet de l\'inspection, photos à l\'appui, vous est transmis par e\u2011mail au format PDF\u00a0; une clé USB est disponible sur demande.' },
+  /** Détartrage « sur devis, après passage caméra » (grille) : ce passage caméra préalable est-il facturé ?
+      Non confirmé (audit du 07/12/2026). true = facturé au prix de l'inspection caméra de la grille ;
+      false = compris dans le devis de détartrage ; null = à confirmer (étiquette en préproduction, rien en production). */
+  cameraAvantDetartrageFacturee: null as boolean | null,
   /** Entretien récurrent. Confirmé le 20/11/2026 : passages à fréquence définie,
       calée sur l'activité réelle du client et non sur un calendrier théorique. */
   contratEntretien: 'Passages à fréquence définie, calée sur votre activité réelle',
@@ -166,7 +172,12 @@ export const entreprise = {
       Le Havre ou Bernay sont à plus de 75 km : annoncer 30 minutes partout serait
       une promesse intenable. Hors zone A, le délai est estimé au téléphone. */
   delaiZoneA: '30 minutes',
-  delaiIntervention: 'Environ 30\u00a0minutes sur Rouen et 20\u00a0km autour. Au-delà, le délai vous est estimé au téléphone selon votre adresse.',
+  /** Audit du 07/12/2026 : l'activité démarre début 2027, il n'y a donc aucun historique d'interventions.
+      Le délai s'annonce comme un OBJECTIF, jamais comme un constat (« généralement », « en général », « nous y
+      sommes en… »). Texte court (encarts, calculateur, pages de communes) et texte complet ci-dessous.
+      Garder la durée en phase avec delaiZoneA. */
+  delaiObjectif: 'objectif : environ 30 minutes sur Rouen et 20 km autour',
+  delaiIntervention: 'Notre objectif\u00a0: être sur place en 30\u00a0minutes environ sur Rouen et 20\u00a0km autour. Au-delà, le délai vous est estimé au téléphone selon votre adresse.',
   devisAvantIntervention: true,
   /** Le devis ne coûte rien. Attention : le DÉPLACEMENT, lui, est facturé quand
       l'intervention s'avère impossible (prestation « Diagnostic ou déplacement seul »).
@@ -197,8 +208,10 @@ export const entreprise = {
 
 /** Champs obligatoires pour une mise en ligne (mentions légales LCEN, NAP).
     Depuis le 07/12/2026, les CGV sont publiées (/cgv/) : l'assurance RC pro (art. 8) et les trois valeurs de
-    `cgv` (date de version, paiement à distance, délai de paiement des pros) deviennent obligatoires elles aussi. */
+    `cgv` (date de version, paiement à distance, délai de paiement des pros) deviennent obligatoires elles aussi.
+    Capital social (société commerciale : art. R123-238 du Code de commerce) et n° de TVA intracommunautaire
+    (LCEN, art. 19, pour une activité assujettie) : obligatoires depuis l'audit du 07/12/2026. */
 export const champsObligatoiresProduction = [
-  'siteUrl', 'raisonSociale', 'formeJuridique', 'siret', 'rcsOuRm', 'adresse', 'directeurPublication', 'hebergeur', 'mediateur', 'dureeConservationDemandes',
+  'siteUrl', 'raisonSociale', 'formeJuridique', 'capital', 'siret', 'rcsOuRm', 'tvaIntracom', 'adresse', 'directeurPublication', 'hebergeur', 'mediateur', 'dureeConservationDemandes',
   'assuranceRcPro', 'cgv',
 ] as const;

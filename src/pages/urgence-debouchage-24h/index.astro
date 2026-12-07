@@ -9,6 +9,7 @@ import Breadcrumb from '../../components/Breadcrumb.astro';
 import Tbc from '../../components/Tbc.astro';
 import { FEUILLE_URGENCE, FEUILLE_BLOCS } from '../../lib/feuilles';
 import CalculateurPrix from '../../components/CalculateurPrix.astro';
+import MentionPrix from '../../components/MentionPrix.astro';
 import Formules from '../../components/Formules.astro';
 import { prixFormules } from '../../lib/formules';
 import { entreprise as e } from '../../data/entreprise';
@@ -59,7 +60,7 @@ const description = `WC qui déborde, canalisation bouchée ? Intervention ${e.d
         </div>
         <ul class="u-info" aria-label="Conditions">
           <li><span>Devis gratuit et tarif transparent</span></li>
-          {delai && <li><span>Délai d'intervention{delai === 'ok' ? <>&nbsp;: environ {e.delaiZoneA} sur Rouen et 20&nbsp;km autour</> : <> <Tbc /></>}</span></li>}
+          {delai && <li><span>Délai d'intervention{delai === 'ok' ? <>&nbsp;: {e.delaiObjectif}</> : <> <Tbc /></>}</span></li>}
         </ul>
       </div>
     </div>
@@ -201,6 +202,7 @@ const description = `WC qui déborde, canalisation bouchée ? Intervention ${e.d
             {devis && <li><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg><span>Devis présenté avant intervention</span>{devis === 'tbc' && <Tbc />}</li>}
             {factu && <li><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg><span>Règlement{factu === 'ok' && <>&nbsp;: {e.principeFacturation}</>}</span>{factu === 'tbc' && <Tbc />}</li>}
             <li class="u-tk-ok"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg><span>Nuit et week-end (particuliers)&nbsp;:</span><span class="u-ok">sans majoration</span></li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg><MentionPrix balise="span" classe="" court /></li>
           </ul>
           <p class="u-rule"><span><a href="#prix">Calculez votre prix exact</a>{avecFormules && <>, comparez les <a href="#formules">trois formules de débouchage</a></>} ou consultez la <a href="/tarifs/">grille tarifaire complète</a>.</span></p>
         </div>

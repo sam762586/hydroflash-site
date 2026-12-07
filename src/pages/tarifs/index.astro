@@ -8,12 +8,14 @@ import CalculateurPrix from '../../components/CalculateurPrix.astro';
 import Preuves from '../../components/Preuves.astro';
 import Formules from '../../components/Formules.astro';
 import Tbc from '../../components/Tbc.astro';
+import MentionPrix from '../../components/MentionPrix.astro';
+import { PROD } from '../../lib/env';
 import { FEUILLE_CONTENU, FEUILLE_BLOCS } from '../../lib/feuilles';
 import tarifsOrdi from '../../styles/pages/tarifs-ordinateur.css?url';
 import tarifsMobile from '../../styles/pages/tarifs-mobile.css?url';
 import { entreprise as e } from '../../data/entreprise';
 import { schemaEntreprise } from '../../lib/schema';
-import { tauxParticulier, tvaReduiteActive, ttc, regleTva } from '../../lib/prix';
+import { tauxParticulier, tvaReduiteActive, ttc, regleTva, cameraAvantDetartrage } from '../../lib/prix';
 import { prixFormules, garantieSerenite } from '../../lib/formules';
 
 const FEUILLE_TARIFS = { ordi: tarifsOrdi, mobile: tarifsMobile };
@@ -41,7 +43,7 @@ const avecFormules = prixFormules('a') !== null;
 ---
 <Base
   titre="Tarifs débouchage, curage et pompage | HYDROFLASH"
-  description={`Grille tarifaire HYDROFLASH : débouchage à partir de ${eur(ttc(premier.a!, tauxParticulier(premier)))} TTC, curage, caméra et pompage en Seine-Maritime et dans l'Eure. Particuliers : même prix jour et nuit, week-end et jours fériés.`}
+  description={`Tarifs HYDROFLASH : débouchage dès ${eur(ttc(premier.a!, tauxParticulier(premier)))} TTC, curage, caméra et pompage en Seine-Maritime et dans l'Eure. Particuliers : même prix jour et nuit.`}
   feuilles={[FEUILLE_CONTENU, FEUILLE_TARIFS, FEUILLE_BLOCS]}
   jsonld={schemaEntreprise()}
 >
@@ -93,7 +95,9 @@ const avecFormules = prixFormules('a') !== null;
               <tr class="tf-cat"><td colspan="4">{c.nom}</td></tr>
               {c.lignes.map((p) => (
                 <tr>
-                  <th scope="row">{p.nom}<span class="tf-d">{p.detail}</span></th>
+                  <th scope="row">{p.nom}<span class="tf-d">{p.detail}</span>{p.cat === 'Détartrage' && (cameraAvantDetartrage
+                    ? <span class="tf-d">{cameraAvantDetartrage}</span>
+                    : !PROD && <span class="tf-d"><Tbc label="passage caméra préalable : facturé ou non, à confirmer" /></span>)}</th>
                   <td class="tf-u">{p.unite}</td>
                   {[{ v: p.a, l: 'Zone A' }, { v: p.b, l: 'Zone B' }].map((z) => (
                     <td class="tf-p" data-l={z.l}>
@@ -108,7 +112,7 @@ const avecFormules = prixFormules('a') !== null;
       </table>
 
       {avecFormules && <p class="note">Débouchage à l’hydrocureur&nbsp;: le prix de la grille est celui de la formule Essentiel. <a href="#formules">Voir les trois formules</a>, dont une garantie {garantieSerenite}.</p>}
-      <p class="note">{t.regleDemiHeure}</p>
+      <MentionPrix />
       <p class="note">{tvaReduiteActive
         ? <>{regleTva.conditions} {regleTva.justificatif} {regleTva.sinon} <a href="#tva">Les conditions en détail</a></>
         : <>Prix TTC avec la TVA à {t.tvaPct}&nbsp;%. <Tbc label={`TVA à ${t.tvaReduitePct} % pour les logements de plus de 2 ans : à confirmer par le comptable`} /></>}</p>

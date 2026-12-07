@@ -58,7 +58,7 @@ const accroche = numerosOfficiels || !PROD
           <li class:list={['pv', { 'pv--manque': p.manque }]}>
             <svg class="ic pv-ic" aria-hidden="true"><use href={p.manque ? '#i-doc' : '#i-ok'}/></svg>
             <h3>{p.titre}</h3>
-            {p.texte && <p>{p.texte}{p.tbcExtra && <> <Tbc label={p.tbcExtra} /></>}</p>}
+            {p.texte && <p>{p.texte}{p.tbcExtra && !PROD && <> <Tbc label={p.tbcExtra} /></>}</p>}
             {p.manque && <p><Tbc label={p.manque} /></p>}
             {p.lien && <a class="pv-l" href={p.lien.href}>{p.lien.label} <svg class="ic" aria-hidden="true"><use href="#i-ar"/></svg></a>}
           </li>

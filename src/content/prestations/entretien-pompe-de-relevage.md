@@ -3,7 +3,7 @@ ordre: 7
 slug: "entretien-pompe-de-relevage"
 titreCourt: "Entretien des pompes de relevage"
 seoTitre: "Entretien de pompe de relevage (76, 27) | HYDROFLASH"
-seoDescription: "Pompe qui ne démarre plus, flotteur bloqué, alarme ou odeurs ? Entretien de postes de relevage : maisons, copropriétés et locaux pros, en Seine-Maritime et dans l'Eure."
+seoDescription: "Pompe qui ne démarre plus, flotteur bloqué, alarme ? Entretien de postes de relevage : maisons, copropriétés, locaux pros, en Seine-Maritime et dans l'Eure."
 h1a: "Pompes de relevage"
 h1b: "Les entretenir avant la panne"
 intro: "Quand les eaux usées ne peuvent pas s'écouler d'elles-mêmes vers l'égout, une pompe de relevage les remonte : sous-sol, garage, parking, logement en contrebas. Graisses, lingettes et dépôts finissent par bloquer les flotteurs ou la pompe. HYDROFLASH nettoie le poste et en vérifie chaque élément, sur devis."

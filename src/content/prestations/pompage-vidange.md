@@ -3,7 +3,7 @@ ordre: 5
 slug: "pompage-vidange"
 titreCourt: "Pompage"
 seoTitre: "Pompage et vidange d'ouvrages d'assainissement | HYDROFLASH"
-seoDescription: "Regard plein, bac ou ouvrage d'assainissement à vider ? Pompage et vidange en Seine-Maritime (76) et dans l'Eure (27), {disponibilite}. Appelez le {telephone}."
+seoDescription: "Regard plein, bac ou ouvrage d'assainissement à vider ? Pompage et vidange en Seine-Maritime (76) et dans l'Eure (27), {disponibilite} : {telephone}."
 h1a: "Pompage et vidange"
 h1b: "Regards, bacs, ouvrages et pompes de relevage"
 intro: "Un regard plein qui ne se vide plus, un bac ou un ouvrage d'assainissement à vidanger : le pompage aspire les eaux et les dépôts accumulés pour remettre l'installation en service ou permettre d'intervenir dessus."

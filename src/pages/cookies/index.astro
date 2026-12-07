@@ -1,6 +1,9 @@
 ---
-/* Cookies et traceurs. État réel du site : aucun cookie, aucun traceur, aucun stockage local,
-   polices auto-hébergées, aucun contenu tiers. À mettre à jour AVANT l'ajout d'une mesure d'audience. */
+/* Cookies et traceurs. État réel du site (vérifié le 07/12/2026) : aucun cookie, aucun stockage local,
+   polices auto-hébergées, aucun contenu tiers. Seul un compteur de contacts côté serveur (public/js/hf.js →
+   public/mesure/enregistrer.php) totalise, par page et par jour, les clics sur les liens tel: et les demandes
+   envoyées : ni cookie, ni adresse IP, ni identifiant, rien n'est lu ni écrit sur l'appareil du visiteur.
+   À mettre à jour AVANT l'ajout de tout autre outil de mesure. */
 import Base from '../../layouts/Base.astro';
 import SousHero from '../../components/SousHero.astro';
 import Tbc from '../../components/Tbc.astro';
@@ -10,7 +13,7 @@ import { entreprise as e } from '../../data/entreprise';
 import legalOrdi from '../../styles/pages/legal-ordinateur.css?url';
 import legalMobile from '../../styles/pages/legal-mobile.css?url';
 
-const MAJ = { iso: '2026-11-18', texte: '18 novembre 2026' };
+const MAJ = { iso: '2026-12-07', texte: '7 décembre 2026' };
 const domaine = new URL(e.siteUrl || SITE_URL).host;
 const sommaire = [
   { id: 'situation', label: 'Ce que fait ce site' },
@@ -21,7 +24,7 @@ const sommaire = [
 ---
 <Base
   titre="Cookies et traceurs | HYDROFLASH"
-  description={`Le site ${domaine} n'utilise aucun cookie ni traceur : pas de mesure d'audience, pas de publicité, pas de contenu tiers. Explications et engagements.`}
+  description={`Le site ${domaine} ne dépose aucun cookie : pas de publicité, pas de contenu tiers, un simple compteur de contacts anonyme. Explications.`}
   feuilles={[FEUILLE_CONTENU, { ordi: legalOrdi, mobile: legalMobile }]}
 >
   <SousHero
@@ -45,11 +48,12 @@ const sommaire = [
       <div class="prose">
         <h2 id="situation">Ce que fait ce site</h2>
         <ul>
-          <li><strong>Aucune mesure d'audience</strong>&nbsp;: nous ne comptons pas les visites et n'utilisons aucun outil de statistiques.</li>
+          <li><strong>Aucun outil de statistiques</strong>&nbsp;: nous ne mesurons pas les visites et ne suivons pas votre parcours.</li>
+          <li><strong>Un compteur de contacts anonyme</strong>&nbsp;: le serveur totalise, page par page et jour par jour, les clics sur notre numéro de téléphone et les demandes envoyées par le formulaire. Il n'utilise ni cookie ni stockage dans votre navigateur, et n'enregistre ni adresse IP ni identifiant. Comme rien n'est lu ni écrit sur votre appareil, il ne nécessite pas de consentement. Détails dans la <a href="/confidentialite/#compteur">politique de confidentialité</a>.</li>
           <li><strong>Aucune publicité</strong> et aucun pixel de suivi.</li>
           <li><strong>Aucun contenu tiers</strong>&nbsp;: pas de bouton de réseau social, pas de vidéo ni de carte intégrée provenant d'un autre site.</li>
           <li><strong>Polices hébergées sur le site</strong>&nbsp;: l'affichage des textes ne fait appel à aucun service extérieur.</li>
-          <li><strong>Rien n'est enregistré dans votre navigateur</strong>&nbsp;: ni cookie, ni stockage local.</li>
+          <li><strong>Ni cookie, ni stockage local</strong>&nbsp;: ce site ne dépose aucun fichier dans votre navigateur.</li>
         </ul>
         <p>Le formulaire de demande fonctionne lui aussi sans cookie. Ce que deviennent les informations que vous y saisissez est expliqué dans la <a href="/confidentialite/">politique de confidentialité</a>.</p>
         {!PROD && <p class="note"><Tbc label="à vérifier après le choix de l'hébergeur" /> Certains hébergeurs ajoutent un cookie technique de protection contre les robots&nbsp;: à contrôler sur le site en ligne avant publication de cette page.</p>}

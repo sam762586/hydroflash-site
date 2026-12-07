@@ -12,6 +12,7 @@
 import { entreprise as e } from './entreprise';
 import { SITE_URL } from '../lib/env';
 import { eur, ttc, TVA_NORMALE } from '../lib/prix';
+import { livrableConfort } from './formules';
 
 export type Bloc = { p?: string; cadre?: string; ul?: string[] };
 export type Article = { n: number; titre: string; blocs: Bloc[] };
@@ -55,7 +56,7 @@ export const cgv = {
       { p: '4.2 Avant un curage haute pression, nous vous demandons de fermer les abattants des WC ; nous protégeons les appareils sanitaires situés en contrebas, qui peuvent projeter de l’eau.' },
       { p: '4.3 Si une canalisation ou un regard est susceptible de contenir de l’amiante (amiante-ciment), l’intervention peut être suspendue ou adaptée, et nous pouvons vous demander le résultat d’un repérage avant de poursuivre.' },
       { p: '4.4 Nos techniciens peuvent refuser ou interrompre une intervention qui présente un danger pour les personnes (espace confiné non sécurisé, risque d’effondrement, présence de gaz).' },
-      { p: '4.5 En fin d’intervention, l’écoulement est vérifié avec vous et un bon d’intervention est établi. Les vidéos, photos et rapports prévus par la formule vous sont transmis par e-mail.' },
+      { p: '4.5 En fin d’intervention, l’écoulement est vérifié avec vous et un bon d’intervention est établi. Les images du contrôle caméra et les rapports d’inspection prévus par la formule vous sont transmis par e-mail.' },
       { p: '4.6 Après un pompage, les documents de suivi des déchets vous sont remis : conservez-les.' },
     ] },
     { n: 5, titre: 'Paiement', blocs: [
@@ -66,12 +67,14 @@ export const cgv = {
     { n: 6, titre: 'Droit de rétractation', blocs: [
       { p: '6.1 Pour un contrat signé à votre domicile ou conclu à distance, vous disposez de 14 jours à compter de sa conclusion pour vous rétracter, sans motif, au moyen du formulaire joint ou de toute déclaration dénuée d’ambiguïté (art. L221-18).' },
       { p: '6.2 Ce droit ne s’applique pas aux travaux d’entretien ou de réparation urgents que vous avez expressément demandés, dans la limite des travaux strictement nécessaires pour répondre à l’urgence (art. L221-28, 8°).' },
-      { p: '6.3 Si vous demandez expressément que les prestations commencent avant la fin du délai, vous payez la part déjà réalisée en cas de rétractation ; une fois la prestation entièrement réalisée, vous ne pouvez plus vous rétracter (art. L221-25 et L221-28, 1°).' },
-      { p: '6.4 Les professionnels employant cinq salariés au plus bénéficient de ces règles lorsque la prestation n’entre pas dans le champ de leur activité principale (art. L221-3).' },
+      { p: '6.3 Exécution avant la fin du délai. Une prestation ne commence avant la fin du délai de rétractation que si vous en faites la demande expresse, recueillie par écrit, sur papier ou à l’écran. Si vous vous rétractez ensuite, vous payez un montant proportionnel à ce qui a été réalisé jusqu’à la communication de votre décision (art. L221-25).' },
+      { p: '6.4 Prestation entièrement exécutée. Vous ne pouvez plus vous rétracter lorsque la prestation a été entièrement exécutée avant la fin du délai, si vous avez donné votre accord préalable exprès à cette exécution et renoncé expressément à votre droit de rétractation (art. L221-28, 1°).' },
+      { p: '6.5 Rétractation en ligne. Lorsque le devis a été signé en ligne, vous pouvez aussi vous rétracter en ligne, depuis la page de votre devis signé. Nous vous adressons sans délai, par e-mail, un accusé de réception indiquant le contenu de votre déclaration ainsi que sa date et son heure (art. L221-21).' },
+      { p: '6.6 Les professionnels employant cinq salariés au plus bénéficient de ces règles lorsque la prestation n’entre pas dans le champ de leur activité principale (art. L221-3).' },
     ] },
     { n: 7, titre: 'Garanties', blocs: [
       { p: '**7.1 Notre responsabilité.** Nous sommes responsables de la bonne exécution de nos prestations. Aucune disposition des présentes conditions ne limite votre droit à réparation en cas de manquement de notre part. Les garanties légales applicables aux pièces fournies restent dues.' },
-      { p: '**7.2 Pas de réintervention gratuite, sauf formule Sérénité.** Les formules Essentiel et Confort, comme toutes nos autres prestations (curage, détartrage, pompage, inspection caméra, entretien de pompes de relevage), ne comprennent pas de réintervention gratuite, sauf mention contraire sur le devis : un nouveau bouchon ou une nouvelle intervention après notre départ est facturé selon la grille en vigueur. L’écoulement est vérifié avec vous avant notre départ ; avec la formule Confort, la vidéo transmise montre aussi l’état du tronçon à notre départ. Un problème qui réapparaît à cause d’un défaut de notre intervention relève toutefois de notre responsabilité (art. 7.1) : nous revenons sans frais.' },
+      { p: `**7.2 Pas de réintervention gratuite, sauf formule Sérénité.** Les formules Essentiel et Confort, comme toutes nos autres prestations (curage, détartrage, pompage, inspection caméra, entretien de pompes de relevage), ne comprennent pas de réintervention gratuite, sauf mention contraire sur le devis : un nouveau bouchon ou une nouvelle intervention après notre départ est facturé selon la grille en vigueur. L’écoulement est vérifié avec vous avant notre départ ; avec la formule Confort, ${livrableConfort.cgv} montrent aussi l’état du tronçon à notre départ. Un problème qui réapparaît à cause d’un défaut de notre intervention relève toutefois de notre responsabilité (art. 7.1) : nous revenons sans frais.` },
       { cadre: `**7.3 Formule Sérénité : réintervention gratuite pendant ${mois} mois.**`, ul: [
         `**Durée :** ${mois} mois à compter de la date de l’intervention.`,
         '**Périmètre :** le tronçon curé et inspecté, tel que décrit dans le rapport d’inspection remis avec la formule.',
@@ -121,6 +124,7 @@ export const formulaireRetractation = {
   savoir: [
     'Délai : 14 jours à compter de la signature du devis.',
     `Envoi par courrier (lettre recommandée conseillée) ou par e-mail à ${e.email}.`,
-    'Si vous avez demandé que ces prestations soient réalisées tout de suite, vous payez la part déjà réalisée au moment de votre rétractation.',
+    'Devis signé en ligne : vous pouvez aussi vous rétracter depuis la page de votre devis signé ; un accusé de réception vous est envoyé par e-mail.',
+    'Si vous avez demandé expressément que ces prestations soient réalisées tout de suite, vous payez la part déjà réalisée au moment de votre rétractation ; une fois la prestation entièrement réalisée, avec votre renonciation expresse, vous ne pouvez plus vous rétracter.',
   ],
 };

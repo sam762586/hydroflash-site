@@ -20,9 +20,11 @@ use PHPMailer\PHPMailer\Exception as MailException;
 require __DIR__ . '/lib/Exception.php';
 require __DIR__ . '/lib/PHPMailer.php';
 require __DIR__ . '/lib/SMTP.php';
+require __DIR__ . '/lib/Garde.php';
 
 const PROJET_LOGICIEL   = 'hydroflash-devis';
 const MAX_ACCUSES_HEURE = 30;      // garde-fou : nombre d'accusés envoyés par heure, tous liens confondus
+const MAX_ACCUSES_LIEN  = 3;       // et pour un même devis
 
 function repond(int $code, array $data): never {
     http_response_code($code);
@@ -31,13 +33,12 @@ function repond(int $code, array $data): never {
     exit;
 }
 
-/** Cherche config-mail.php en remontant depuis le site, puis à côté (comme envoi.php). */
+/** Lit config-mail.php, uniquement HORS du site (comme envoi.php). */
 function config(): array {
-    foreach ([__DIR__ . '/../../config-mail.php', __DIR__ . '/../config-mail.php', __DIR__ . '/config-mail.php'] as $p) {
-        if (is_file($p)) {
-            $c = require $p;
-            if (is_array($c)) return $c;
-        }
+    $p = dirname(__DIR__, 2) . '/config-mail.php';
+    if (is_file($p)) {
+        $c = require $p;
+        if (is_array($c)) return $c;
     }
     repond(500, ['ok' => false, 'erreur' => 'Configuration absente.']);
 }
@@ -82,6 +83,7 @@ function paris(string $iso): ?DateTimeImmutable {
 }
 
 $cfg = config();
+$prive = hf_dossier($cfg);
 
 /* ---- CORS : seules les origines déclarées (le logiciel et ses pages) peuvent appeler ce script ---- */
 $origine = $_SERVER['HTTP_ORIGIN'] ?? '';
@@ -102,16 +104,14 @@ $d = json_decode(file_get_contents('php://input') ?: '', true);
 $lien = is_array($d) ? (string)($d['lien'] ?? '') : '';
 if (!preg_match('/^[A-Za-z0-9_-]{6,80}$/', $lien)) { usleep(300000); repond(400, ['ok' => false, 'erreur' => 'Référence de devis illisible.']); }
 
-/* ---- Garde-fou horaire ---- */
-$tmp = sys_get_temp_dir();
-$max = (int)($cfg['max_accuses_heure'] ?? MAX_ACCUSES_HEURE);
-$compteur = $tmp . '/hf-accuses-' . date('YmdH') . '.txt';
-$n = is_file($compteur) ? (int)file_get_contents($compteur) : 0;
-if ($n >= $max) repond(429, ['ok' => false, 'erreur' => 'Trop de demandes cette heure-ci. Réessayez plus tard.']);
+/* ---- Garde-fou horaire par devis (le garde-fou global est compté juste avant l'envoi) ---- */
+if (!hf_quota($prive, 'accuse-lien-' . substr(sha1($lien), 0, 16), MAX_ACCUSES_LIEN * 4)) {
+    repond(429, ['ok' => false, 'erreur' => 'Trop de demandes cette heure-ci. Réessayez plus tard.']);
+}
 
 /* ---- Le lien, relu dans la base ---- */
 $projet = (string)($cfg['projet_logiciel'] ?? PROJET_LOGICIEL);
-$base = rtrim((string)($cfg['base_logiciel'] ?? 'https://firestore.googleapis.com'), '/');
+$base = 'https://firestore.googleapis.com';
 $champs = ['numero', 'date', 'accepteLe', 'accepteServeur', 'prot', 'revoque', 'choix', 'trappe', 'execImm', 'urgent', 'formules.urgent',
            'retractLe', 'retractServeur', 'retractNom', 'retractEmail', 'soc.nom', 'soc.tel', 'soc.email', 'cgv.nom', 'cgv.tel', 'cgv.email'];
 $url = $base . '/v1/projects/' . rawurlencode($projet) . '/databases/(default)/documents/partages/' . rawurlencode($lien)
@@ -128,9 +128,15 @@ if (empty($f['accepteLe']) || ($f['prot'] ?? false) !== true || !$quand || !filt
     repond(409, ['ok' => false, 'erreur' => 'Aucune rétractation n’est enregistrée pour ce devis.']);
 }
 
-/* ---- Un seul envoi par rétractation ---- */
-$marque = $tmp . '/hf-accuse-' . sha1($lien . '|' . (string)$f['retractServeur']) . '.txt';
-if (is_file($marque)) repond(200, ['ok' => true, 'deja' => true]);
+/* ---- Un seul envoi par rétractation (marqueur posé de façon atomique : deux appels simultanés n'envoient qu'une fois) ---- */
+$marque = 'accuse|' . $lien . '|' . (string)$f['retractServeur'];
+if (!hf_une_fois($prive, $marque)) repond(200, ['ok' => true, 'deja' => true]);
+$maxTotal = min(MAX_ACCUSES_HEURE, max(1, (int)($cfg['max_accuses_heure'] ?? MAX_ACCUSES_HEURE)));
+if (!hf_quota($prive, 'accuse-envoi-lien-' . substr(sha1($lien), 0, 16), MAX_ACCUSES_LIEN)
+    || !hf_quota($prive, 'accuse-total', $maxTotal)) {
+    hf_retire($prive, $marque);
+    repond(429, ['ok' => false, 'erreur' => 'Trop de demandes cette heure-ci. Réessayez plus tard.']);
+}
 
 /* ---- Le texte : contenu de la déclaration, date et heure (art. D221-5) ---- */
 $soc    = is_array($f['soc'] ?? null) ? $f['soc'] : [];
@@ -201,12 +207,11 @@ try {
 
     $m->send();
 } catch (MailException|Throwable $e) {
-    @file_put_contents($tmp . '/hf-envois.log', date('c') . "\tECHEC\taccuse-retractation\t" . $dest . "\t" . $m->ErrorInfo . "\n", FILE_APPEND);
+    hf_retire($prive, $marque);   // un nouvel essai reste possible
+    hf_journal($prive, ['ACCUSE-ECHEC', $lien, $dest, $m->ErrorInfo]);
     repond(502, ['ok' => false, 'erreur' => 'L’envoi a échoué côté serveur de messagerie.']);
 }
 
-@file_put_contents($marque, date('c'));
-@file_put_contents($compteur, (string)($n + 1));
-@file_put_contents($tmp . '/hf-envois.log', date('c') . "\tOK\taccuse-retractation\t" . $dest . "\t" . $sujet . "\n", FILE_APPEND);
+hf_journal($prive, ['ACCUSE-OK', $lien, $dest, $sujet]);
 
 repond(200, ['ok' => true]);

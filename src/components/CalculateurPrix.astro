@@ -12,6 +12,7 @@ import { communes } from '../data/communes';
 import { PROD } from '../lib/env';
 import { eligibleTvaReduite, tvaReduiteActive, regleTva, type Prestation } from '../lib/prix';
 import Tbc from './Tbc.astro';
+import MentionPrix from './MentionPrix.astro';
 
 interface Props {
   id?: string;            // préfixe d'identifiants, unique dans la page
@@ -121,7 +122,7 @@ const tel = e.telephone.affiche.replace(/ /g, ' ');
           <div><dt>Délai</dt><dd data-out="delai"></dd></div>
           <div><dt>Compris</dt><dd data-out="detail"></dd></div>
         </dl>
-        <p class="calc-regle">{t.regleDemiHeure}</p>
+        <MentionPrix classe="calc-regle" />
         <p class="calc-note">Le prix annoncé est celui que vous payez si la situation correspond à votre description. Sinon, nous vous le disons avant de continuer, avec le nouveau prix&nbsp;: rien ne démarre sans votre accord.</p>
         {!tvaReduiteActive && !PROD && <p class="calc-note"><Tbc label="TVA à 10 % (logement de plus de 2 ans) : à confirmer par le comptable — prix calculés à 20 %" /></p>}
         <div class="calc-ctas">

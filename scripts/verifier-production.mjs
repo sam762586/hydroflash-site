@@ -5,7 +5,9 @@
  *
  * Bloquant (code de sortie 1) :
  *  (a) un champ de `champsObligatoiresProduction` (src/data/entreprise.ts) est vide (null) ;
- *  (b) dist/ contient une valeur provisoire : data-tbc, « à confirmer », « XX XX », « [À », « [VILLE] » ;
+ *  (b) dist/ contient une valeur provisoire : data-tbc, « à confirmer », « XX XX », « [À », « [VILLE] »,
+ *      le repère caché data-tbc-prod (composant <Tbc> rendu en production, valeur {{…}} des CGV non remplacée)
+ *      ou un repère {{…}} resté brut ;
  *  (c) robots.txt absent ou bloquant tout le site (Disallow: /) ;
  *  (d) une page sans <title> ou sans meta description, ou qui en contient plusieurs ;
  *      titre ou description identique sur deux pages indexables ;
@@ -73,7 +75,10 @@ const lire = (f) => fs.readFileSync(f, 'utf8').normalize('NFC');
 
 /* ---------- (b) Valeurs provisoires ---------- */
 const motifs = [
-  [/data-tbc/g, 'data-tbc'],
+  [/data-tbc(?!-prod)/g, 'data-tbc'],
+  // <Tbc> rendu en production, ou valeur {{…}} des CGV : rien de visible à l'écran, mais la valeur manque.
+  [/data-tbc-prod/g, 'valeur non confirmée rendue en production (<Tbc> ou repère des CGV)'],
+  [/\{\{[^{}\n]{1,80}\}\}/g, 'repère « {{…}} » non remplacé'],
   [/à confirmer/gi, '« à confirmer »'],
   [/XX XX/g, '« XX XX »'],
   [/\[À/g, '« [À »'],
@@ -113,6 +118,7 @@ const descriptions = new Map();
 const optionsType = new Set();
 const liensCasses = new Map();
 let preprod = false;
+const communesNoindex = [];
 
 function cibleExiste(url) {
   let p;
@@ -138,7 +144,12 @@ for (const f of pages) {
   if (d.length > 1) erreurs.push(`(d) ${page} : ${d.length} meta description`);
   const robotsMeta = [...head.matchAll(/<meta\b[^>]*>/gi)].map((m) => m[0]).filter((b) => (attr(b, 'name') ?? '').toLowerCase() === 'robots').map((b) => attr(b, 'content') ?? '').join(' ');
   const indexable = !/noindex/i.test(robotsMeta);
-  if (!indexable && !/^\/(404\.html|contact\/merci\/)$/.test(page)) avertissements.push(`${page} est en noindex`);
+  // Pages de communes non indexées (src/data/communes.ts, `indexee: false`) : voulues, comptées à part.
+  if (!indexable && /^\/zones-intervention\/[a-z-]+-\d{5}\/$/.test(page)) communesNoindex.push(page);
+  else if (!indexable && !/^\/(404\.html|contact\/merci\/)$/.test(page)) avertissements.push(`${page} est en noindex`);
+  if (/noindex/i.test(robotsMeta) && /nofollow/i.test(robotsMeta) && /^\/zones-intervention\/[a-z-]+-\d{5}\/$/.test(page)) {
+    erreurs.push(`(d) ${page} : page de commune en « nofollow » (attendu : « noindex, follow » ou indexée)`);
+  }
   if (indexable) {
     if (t[0]) titres.set(t[0], [...(titres.get(t[0]) ?? []), page]);
     if (d[0]) descriptions.set(d[0], [...(descriptions.get(d[0]) ?? []), page]);
@@ -156,6 +167,7 @@ for (const [t, p] of titres) if (p.length > 1) erreurs.push(`(d) Titre identique
 for (const [d, p] of descriptions) if (p.length > 1) erreurs.push(`(d) Description identique sur ${p.length} pages (${p.join(', ')}) : « ${d.slice(0, 80)}… »`);
 for (const [url, p] of liensCasses) erreurs.push(`(e) Lien interne cassé ${url} (depuis ${p.slice(0, 4).join(', ')}${p.length > 4 ? '…' : ''})`);
 if (preprod) erreurs.push('(f) Bandeau « Préproduction » présent : construire avec HF_ENV=production');
+if (communesNoindex.length) avertissements.push(`${communesNoindex.length} pages de communes en « noindex, follow » (voulu : src/data/communes.ts, indexee: false)`);
 
 const php = path.join(dist, 'envoi-demande.php');
 if (!fs.existsSync(php)) {
