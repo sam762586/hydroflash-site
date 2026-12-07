@@ -10,9 +10,25 @@ import { entreprise as e } from './entreprise';
 
 const mois = e.tarifs.formules.garantieMois;
 
+/** LIVRABLE DU CONTRÔLE CAMÉRA DE LA FORMULE CONFORT : source unique (liste de la formule, CGV art. 7.2).
+ *  Audit du 07/12/2026 : la page annonçait « photos envoyées dès le lendemain », les CGV « la vidéo transmise ».
+ *  Le format (photos ou vidéo) et le délai d'envoi ne sont pas tranchés : le texte s'en tient à ce qui est vrai
+ *  dans les deux cas (des images, envoyées par e-mail, comme le dit l'art. 4.5 des CGV) et `aConfirmer` affiche
+ *  l'étiquette « à confirmer » en préproduction. Une fois tranché : préciser `texte` et `cgv`, mettre
+ *  `aConfirmer` à null, et reporter la formulation dans le logiciel de devis. */
+export const livrableConfort = {
+  /** Ligne de la formule (page, devis). */
+  texte: 'Images du contrôle caméra transmises par e‑mail',
+  /** Groupe nominal repris dans les CGV (art. 7.2). */
+  cgv: 'les images du contrôle caméra transmises par e-mail',
+  aConfirmer: 'photos ou vidéo, et délai d’envoi : à confirmer' as string | null,
+};
+
 export type CleFormule = 'essentiel' | 'confort' | 'serenite';
+/** Un point de la formule : texte seul, ou texte accompagné d'une étiquette « à confirmer » (préproduction). */
+export type Point = string | { texte: string; aConfirmer: string | null };
 export type Formule = {
-  cle: CleFormule; nom: string; accroche: string; points: string[];
+  cle: CleFormule; nom: string; accroche: string; points: Point[];
   /** true : se signe aussi sur place ; false : uniquement à distance, avant l'arrivée du technicien. */
   surPlace: boolean;
   /** Garantie de réintervention gratuite (Sérénité) ; sinon la mention « non couvert ». */
@@ -33,8 +49,8 @@ export const formules: Formule[] = [
     points: [
       'Tout l’Essentiel',
       'Passage caméra sur le tronçon débouché (jusqu’à 30 m)',
-      'Photos envoyées dès le lendemain de l’intervention',
-      'Vous savez si le bouchon risque de revenir, et pourquoi',
+      { texte: livrableConfort.texte, aConfirmer: livrableConfort.aConfirmer },
+      'Vous voyez l’état du tronçon, et nous vous signalons les défauts visibles',
     ],
   },
   {

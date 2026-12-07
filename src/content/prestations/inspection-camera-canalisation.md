@@ -3,7 +3,7 @@ ordre: 4
 slug: "inspection-camera-canalisation"
 titreCourt: "Passage caméra"
 seoTitre: "Inspection caméra de canalisation (76, 27) | HYDROFLASH"
-seoDescription: "Passage caméra dans vos canalisations : localiser un bouchon ou un défaut sans casser, contrôler un curage. Rapport PDF transmis par e-mail. Seine-Maritime et Eure."
+seoDescription: "Passage caméra dans vos canalisations : localiser un bouchon ou un défaut sans casser, contrôler un curage. Rapport PDF par e-mail. Seine-Maritime et Eure."
 h1a: "Passage caméra"
 h1b: "L'inspection caméra de vos canalisations"
 intro: "Une caméra introduite dans la conduite montre ce qu'aucun symptôme ne dit : un bouchon, des racines, un affaissement ou une casse. Le passage caméra localise précisément le problème, aide à choisir la bonne intervention et permet d'en contrôler le résultat. <strong>{livrableCamera}</strong>"

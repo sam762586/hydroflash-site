@@ -29,7 +29,7 @@ Dans la Métropole Rouen Normandie, par exemple, le [règlement de service d'ass
 
 Le volume du bac se calcule en fonction du débit de la cuisine, du nombre de couverts et des équipements raccordés. La norme NF EN 1825 sert de référence.
 
-Un bac sous-dimensionné est le problème le plus fréquent que nous rencontrons : il se charge trop vite, les graisses repartent dans le réseau, et le restaurateur finit par vidanger tous les quinze jours sans comprendre pourquoi. **Si vous raclez la croûte à la main entre deux passages, le bac est trop petit** — changer de prestataire n'y changera rien.
+Un bac sous-dimensionné est un problème fréquent : il se charge trop vite, les graisses repartent dans le réseau, et le restaurateur finit par vidanger tous les quinze jours sans comprendre pourquoi. **Si vous raclez la croûte à la main entre deux passages, le bac est trop petit** — changer de prestataire n'y changera rien.
 
 Les couvercles et tampons doivent par ailleurs rester accessibles : un bac coffré sous un plan de travail ou enterré sous une terrasse se vidange mal, et se contrôle encore moins bien.
 

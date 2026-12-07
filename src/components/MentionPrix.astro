@@ -1,0 +1,14 @@
+---
+/** Rappel des deux suppléments possibles d'un prix affiché (arrêté du 24 janvier 2017 relatif à l'information
+ *  des consommateurs sur les prix) : demi-heure supplémentaire, et diagnostic facturé si l'intervention s'avère
+ *  impossible. Textes : src/lib/prix.ts (mentionPrix, mentionPrixCourte) ; règles et montants : entreprise.tarifs.
+ *  zone : 'a' ou 'b' sur une page dont la zone est connue (page de commune) ; sinon les deux montants.
+ *  formules : variante des formules de débouchage (prix fermes, pas de demi-heure supplémentaire).
+ *  court : version courte, pour les encarts. balise : 'p' (défaut) ou 'span' (dans une ligne existante). */
+import { mentionPrix, mentionPrixCourte } from '../lib/prix';
+interface Props { zone?: 'a' | 'b'; formules?: boolean; court?: boolean; classe?: string; balise?: 'p' | 'span' }
+const { zone, formules = false, court = false, classe = 'note', balise = 'p' } = Astro.props;
+const texte = court ? mentionPrixCourte({ zone, formules }) : mentionPrix({ zone, formules });
+const Balise = balise;
+---
+<Balise class={classe}><strong>Suppléments possibles&nbsp;:</strong> {texte}</Balise>

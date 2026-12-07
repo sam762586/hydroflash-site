@@ -2,17 +2,23 @@
 /* Une page par commune couverte (src/data/communes.ts).
    Rien n'est inventé : population INSEE, zone tarifaire issue de la grille, bassin
    repris des pages départementales. Le texte varie selon le tissu urbain et la zone,
-   pour que deux communes ne donnent pas la même page. */
+   pour que deux communes ne donnent pas la même page.
+   Audit du 07/12/2026 : HYDROFLASH démarre son activité début 2027. Aucun constat d'activité passée
+   (« nous intervenons surtout… », « nous y sommes généralement… ») : des généralités vraies sur le métier et
+   l'habitat, et le délai présenté comme un objectif (entreprise.delaiZoneA). */
 import Base from '../../layouts/Base.astro';
 import SousHero from '../../components/SousHero.astro';
 import Faq from '../../components/Faq.astro';
 import ContactCta from '../../components/ContactCta.astro';
+import MentionPrix from '../../components/MentionPrix.astro';
+import Tbc from '../../components/Tbc.astro';
+import { PROD } from '../../lib/env';
 import { FEUILLE_CONTENU } from '../../lib/feuilles';
 import { services } from '../../data/services';
 import { communes, voisines, memeDepartement, type Commune } from '../../data/communes';
 import { entreprise as e } from '../../data/entreprise';
 import { schemaEntreprise, schemaFaq } from '../../lib/schema';
-import { ttc, tauxParticulier, tvaReduiteActive, regleTva, eur as eurTtc } from '../../lib/prix';
+import { ttc, tauxParticulier, tvaReduiteActive, regleTva, eur as eurTtc, mentionPrix } from '../../lib/prix';
 import zonesOrdi from '../../styles/pages/zones-ordinateur.css?url';
 import zonesMobile from '../../styles/pages/zones-mobile.css?url';
 
@@ -49,6 +55,8 @@ const prixManuel = c.zone === 'B' ? manuel.b! : manuel.a!;
 const prixHydro = c.zone === 'B' ? hydro.b! : hydro.a!;
 /* Prix TTC pour un particulier (TVA à 10 % si confirmée : logement achevé depuis plus de deux ans). */
 const ttcManuel = ttc(prixManuel, tauxParticulier(manuel));
+/* Zone de la page pour la mention des suppléments ; commune à cheval : les deux montants. */
+const zonePrix = c.zone === 'A' ? 'a' as const : c.zone === 'B' ? 'b' as const : undefined;
 const ttcHydro = ttc(prixHydro, tauxParticulier(hydro));
 const noteTva = tvaReduiteActive
   ? `${t.tvaReduitePct}\u00a0% pour un logement achevé depuis plus de 2\u00a0ans, ${t.tvaPct}\u00a0% sinon`
@@ -63,17 +71,17 @@ const libZone =
    clonées comme du contenu dupliqué et n'en garde qu'une. Le texte se compose donc
    de trois variantes par type d'habitat, choisies par le nom de la commune, plus
    une phrase propre au secteur géographique. Rien n'est inventé : ce sont des
-   constats de métier, vrais partout, formulés différemment. */
+   généralités de métier, vraies partout, formulées différemment. */
 const variantes: Record<Commune['tissu'], string[]> = {
   urbain: [
-    `l'essentiel de nos interventions concerne des immeubles et des copropriétés : colonnes d'évacuation communes, branchements en sous-sol, regards de pied d'immeuble. Un bouchon de colonne se signale souvent par un refoulement chez le voisin du bas, pas chez celui qui l'a causé — d'où l'intérêt d'identifier le point exact avant de casser quoi que ce soit.`,
-    `nous intervenons surtout en habitat collectif. Dans un immeuble, le bouchon est rarement là où l'eau remonte : il se forme plus bas, dans la colonne ou le collectif, et c'est le logement du rez-de-chaussée qui encaisse. Le passage caméra sert à situer le défaut avant d'engager des travaux.`,
-    `les réseaux sont denses et souvent anciens : colonnes d'immeubles, branchements enterrés sous la voirie, regards difficiles d'accès. Nous commençons par chercher d'où vient le problème, parce qu'un débouchage au jugé sur un réseau collectif se refait dans les trois mois.`,
+    `l'habitat collectif est très présent : immeubles et copropriétés, colonnes d'évacuation communes, branchements en sous-sol, regards de pied d'immeuble. Un bouchon de colonne se signale souvent par un refoulement chez le voisin du bas, pas chez celui qui l'a causé — d'où l'intérêt d'identifier le point exact avant de casser quoi que ce soit.`,
+    `beaucoup de logements sont en immeuble. Dans un immeuble, le bouchon est rarement là où l'eau remonte : il se forme plus bas, dans la colonne ou le collectif, et c'est le logement du rez-de-chaussée qui encaisse. Le passage caméra sert à situer le défaut avant d'engager des travaux.`,
+    `les réseaux sont denses et souvent anciens : colonnes d'immeubles, branchements enterrés sous la voirie, regards difficiles d'accès. Notre méthode : chercher d'abord d'où vient le problème, parce qu'un débouchage au jugé sur un réseau collectif risque de ne pas tenir.`,
   ],
   periurbain: [
-    `nous intervenons autant sur des maisons individuelles que sur des petits collectifs. En secteur pavillonnaire, les bouchons se forment le plus souvent sur le branchement entre la maison et le réseau public, à l'endroit où les racines et les graisses s'accumulent.`,
-    `l'habitat est surtout pavillonnaire. Le point faible, c'est presque toujours le regard de visite ou le branchement sous le jardin : des années de graisses de cuisine et quelques racines d'arbre suffisent à réduire une canalisation de moitié sans que personne ne s'en aperçoive.`,
-    `nous travaillons principalement sur des maisons avec jardin. Quand plusieurs évacuations se bouchent en même temps — évier, douche, WC —, le problème n'est pas dans la maison mais sur le collecteur extérieur. C'est exactement ce que l'hydrocurage traite.`,
+    `on y trouve aussi bien des maisons individuelles que des petits collectifs. En secteur pavillonnaire, les bouchons se forment le plus souvent sur le branchement entre la maison et le réseau public, à l'endroit où les racines et les graisses s'accumulent.`,
+    `l'habitat est surtout pavillonnaire. Le point faible, c'est souvent le regard de visite ou le branchement sous le jardin : des années de graisses de cuisine et quelques racines d'arbre suffisent à réduire une canalisation de moitié sans que personne ne s'en aperçoive.`,
+    `les maisons avec jardin sont nombreuses. Quand plusieurs évacuations se bouchent en même temps — évier, douche, WC —, le problème n'est pas dans la maison mais sur le collecteur extérieur. C'est exactement ce que l'hydrocurage traite.`,
   ],
   bourg: [
     `l'habitat est majoritairement individuel, avec des réseaux parfois anciens et, dans les secteurs non raccordés, des installations autonomes. Le passage caméra est souvent ce qui évite des travaux de terrassement inutiles.`,
@@ -111,18 +119,23 @@ const phraseSecteur = {
 }[c.secteur ?? 'rive-gauche'] || phraseBassin[c.bassin] || '';
 
 const contexte = `${ANom}, ${variante}${phraseSecteur}`;
+/* Page qui évoque l'assainissement non collectif (Yvetot, pays de Caux, bourgs…) : on précise qui vidange une fosse.
+   Statut d'HYDROFLASH : seulement s'il est confirmé (entreprise.agrementVidangeur) ; sinon étiquette en
+   préproduction. Aucune donnée du site ne dit si HYDROFLASH vidange ou non les fosses : rien n'est affirmé. */
+const evoqueAnc = /autonome|non collectif|Fosse/.test(contexte);
+const agrement = e.agrementVidangeur;
 
 const proches = (voisines(c).length ? voisines(c) : memeDepartement(c)).slice(0, 6);
 
 const faq = [
   { q: `Combien coûte un débouchage ${aNom} ?`,
-    a: `Pour un particulier, un débouchage manuel est à ${eurTtc(ttcManuel)} TTC, un débouchage à l'hydrocureur à ${eurTtc(ttcHydro)} TTC, déplacement et première heure compris${tvaReduiteActive ? `, ${regleTva.court}` : ''}. ${c.nom} est ${libZone}.${c.zone === 'AB' ? ' Selon l\'adresse exacte, le tarif retenu est celui de la zone A ou de la zone B : nous vous le confirmons au téléphone, avant tout déplacement.' : ''} Le détail complet est sur notre <a href="/tarifs/">grille tarifaire</a> et, pour les particuliers, ces prix valent de jour comme de nuit, sans majoration. Le devis est gratuit.` },
+    a: `Pour un particulier, un débouchage manuel est à ${eurTtc(ttcManuel)} TTC, un débouchage à l'hydrocureur à ${eurTtc(ttcHydro)} TTC, déplacement et première heure compris${tvaReduiteActive ? `, ${regleTva.court}` : ''}. ${c.nom} est ${libZone}.${c.zone === 'AB' ? ' Selon l\'adresse exacte, le tarif retenu est celui de la zone A ou de la zone B : nous vous le confirmons au téléphone, avant tout déplacement.' : ''} Le détail complet est sur notre <a href="/tarifs/">grille tarifaire</a> et, pour les particuliers, ces prix valent de jour comme de nuit, sans majoration. Le devis est gratuit. Suppléments possibles : ${mentionPrix({ zone: zonePrix })}` },
   { q: `Intervenez-vous la nuit et le week-end ${aNom} ?`,
     a: `Oui, ${dispo}. Pour un particulier, c'est au même prix qu'en journée : aucune majoration la nuit, le week-end ni les jours fériés (<a href="/tarifs/">voir la grille</a>). Le prix vous est annoncé au téléphone avant que nous partions.` },
   { q: `Quel est le délai d'intervention ${aNom} ?`,
     a: c.zone === 'A'
-      ? `${c.nom} est en zone A, à moins de 20 km de notre base : nous y sommes généralement <strong>en ${e.delaiZoneA}</strong>. Ce délai reste indicatif, il dépend de l'heure et de la position de nos équipes au moment de votre appel : nous vous le confirmons au téléphone, au ${tel}.`
-      : `${c.nom} est en zone B, au-delà de 20 km de Rouen : le délai dépend de la route et de la position de nos équipes. Nous vous donnons une estimation honnête au téléphone, lors de l'appel, au ${tel}. Nous préférons annoncer un créneau tenable plutôt qu'une promesse qui ne le serait pas.` },
+      ? `${c.nom} est en zone A${c.slug === 'rouen' ? '' : ', à moins de 20 km de Rouen'} : notre objectif est d'être sur place <strong>en ${e.delaiZoneA} environ</strong>. C'est un objectif, pas une garantie : le délai dépend de l'heure et de la circulation au moment de votre appel. Nous vous le confirmons au téléphone, au ${tel}.`
+      : `${c.nom} est en zone B, au-delà de 20 km de Rouen : le délai dépend de la route et de l'heure de votre appel. Nous vous donnons une estimation honnête au téléphone, lors de l'appel, au ${tel}. Nous préférons annoncer un créneau tenable plutôt qu'une promesse qui ne le serait pas.` },
   { q: `Intervenez-vous pour les syndics et les professionnels ${deNom} ?`,
     a: `Oui. Copropriétés, bailleurs, commerces, restaurants et industries : colonnes, branchements, bacs à graisse, réseaux complets. Le passage caméra permet de garder une trace de l'état du réseau, et le rapport vous est transmis par e-mail, photos comprises. Voir la page <a href="/professionnels/">Professionnels et syndics</a>.` },
 ];
@@ -139,7 +152,8 @@ const descPage = descLong.length <= 170 ? descLong : `Débouchage, curage et pom
   titre={titrePage}
   description={descPage}
   feuilles={[FEUILLE_CONTENU, { ordi: zonesOrdi, mobile: zonesMobile }]}
-  jsonld={[schemaEntreprise({ nom: c.nom, cp: c.cp, dep: c.dep }), schemaFaq(faq)]}
+  noindex={c.indexee ? false : 'follow'}
+  jsonld={[schemaEntreprise({ ville: c.indexee ? { nom: c.nom, cp: c.cp, dep: c.dep } : undefined, zone: c.zone === 'B' ? 'b' : 'a' }), schemaFaq(faq)]}
 >
   <SousHero
     ariane={[{ label: "Zones d'intervention", href: '/zones-intervention/' }, { label: departement, href: pageDep }, { label: c.nom }]}
@@ -154,9 +168,14 @@ const descPage = descLong.length <= 170 ? descLong : `Débouchage, curage et pom
     <div class="wrap c-grid2">
       <div>
         <p class="sec-label">{departement} · {c.bassin}</p>
-        <h2 class="h2" id="t-ville">Nos interventions <em>{aNom}</em></h2>
+        <h2 class="h2" id="t-ville">Vos canalisations <em>{aNom}</em></h2>
         <div class="prose zprose">
           <p set:html={contexte} />
+          {evoqueAnc && (
+            <p>Maison en assainissement non collectif&nbsp;: la vidange d’une fosse est réservée aux vidangeurs agréés par la préfecture, et le contrôle de l’installation relève du SPANC de votre collectivité.{agrement
+              ? <> HYDROFLASH est agréé par la préfecture {agrement.prefecture} (n°&nbsp;{agrement.numero}).</>
+              : !PROD && <> <Tbc label="statut d’HYDROFLASH : agrément de vidangeur ou non, à confirmer" /></>}</p>
+          )}
           <p>{c.population ? <>{c.nom} compte {hab}&nbsp;habitants et se situe</> : <>{c.nom} se situe</>} en <strong>{libZone}</strong> de notre grille tarifaire. Nous couvrons l'ensemble de <a href={pageDep}>{leDep}</a>, avec un seul numéro&nbsp;: <a class="tel" href={e.telephone.lien}>{e.telephone.affiche}</a>.</p>
         </div>
       </div>
@@ -167,7 +186,7 @@ const descPage = descLong.length <= 170 ? descLong : `Débouchage, curage et pom
         <dt>Débouchage hydrocureur</dt><dd>à partir de {eurTtc(ttcHydro)} TTC, déplacement et 1<sup>re</sup>&nbsp;heure compris</dd>
         <dt>TVA</dt><dd>{noteTva}{tvaReduiteActive && <> (<a href="/tarifs/#tva">conditions</a>)</>}</dd>
         <dt>Devis</dt><dd>Gratuit, sans engagement</dd>
-        <dt>Délai d'intervention</dt><dd>{c.zone === 'A' ? `Généralement ${e.delaiZoneA}` : 'Estimé au téléphone, selon la route'}</dd>
+        <dt>Délai d'intervention</dt><dd>{c.zone === 'A' ? `Objectif : environ ${e.delaiZoneA}` : 'Estimé au téléphone, selon la route'}</dd>
         <dt>Disponibilité</dt><dd>{dispo}</dd>
       </dl>
     </div>
@@ -183,7 +202,7 @@ const descPage = descLong.length <= 170 ? descLong : `Débouchage, curage et pom
       <ul class="checks">
         <li><strong>Devis gratuit et sans engagement</strong>, par téléphone ou depuis le <a href="/contact/">formulaire</a>.</li>
         <li><strong>Le prix annoncé est le prix payé</strong>, dès lors que l'intervention correspond à ce que vous nous avez décrit.</li>
-        <li><strong>Aucun frais caché.</strong> Déplacement et première heure sont compris dans le forfait.</li>
+        <li><strong>Aucun frais caché.</strong> Déplacement et première heure sont compris dans le forfait. <MentionPrix balise="span" classe="" court zone={zonePrix} /></li>
         <li><strong>Aucune majoration pour les particuliers</strong> la nuit, le week-end ni les jours fériés&nbsp;: <a href="/tarifs/">voir la grille</a>.</li>
         <li><strong>Si nous découvrons autre chose sur place</strong>, nous vous le disons et vous donnons le nouveau prix. Rien ne démarre sans votre accord.</li>
       </ul>

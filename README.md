@@ -56,6 +56,16 @@ npm run build:prod   # PRODUCTION : HF_ENV=production SITE_URL=https://… ; éc
 `/entretien-reseaux-assainissement/` · `/professionnels/` · `/zones-intervention/` (+ `/seine-maritime-76/`, `/eure-27/`) ·
 `/a-propos/` · `/conseils/` · `/contact/` (+ `/contact/merci/`, noindex) · pages légales (dont `/cgv/`, conditions générales de vente) · `/plan-du-site/` · 404.
 
+## Pages de communes : indexation
+
+Les pages `/zones-intervention/<commune>-<cp>/` partagent l'essentiel de leur texte. Pour éviter qu'elles soient
+traitées comme des pages satellites, seules dix communes sont indexées (`indexee: true` dans `src/data/communes.ts` :
+Rouen, Le Havre, Évreux, Dieppe, Vernon, Elbeuf, Sotteville-lès-Rouen, Le Grand-Quevilly, Louviers, Fécamp).
+Les autres restent en ligne et liées depuis les pages département, en `noindex, follow`, hors sitemap et sans ville
+dans `areaServed`. Pour en réindexer une : lui donner un contenu propre (photos réelles sur place, particularités
+vérifiées du réseau…), passer `indexee` à `true`, relancer `npm run build:prod`, puis demander l'indexation dans
+Google Search Console. La marche à suivre est détaillée en tête de `src/data/communes.ts`.
+
 ## Mise en ligne (hébergement mutualisé PHP : o2switch ou OVHcloud, choix en cours)
 
 Prérequis : informations obligatoires renseignées dans `src/data/entreprise.ts` (raison sociale, forme juridique,

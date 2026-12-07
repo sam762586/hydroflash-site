@@ -1,7 +1,14 @@
 ---
-/* Politique de confidentialité (RGPD, art. 13). Décrit les traitements RÉELS du site :
-   formulaire de demande (public/envoi-demande.php), limitation des envois, journaux de l'hébergeur.
-   Aucun cookie, aucune mesure d'audience. Durée de conservation : entreprise.dureeConservationDemandes. */
+/* Politique de confidentialité (RGPD, art. 13). Décrit les traitements RÉELS, vérifiés dans le code le 07/12/2026 :
+   - formulaire de demande (public/envoi-demande.php) : limitation des envois par empreinte HMAC (fenêtre de 10 min),
+     copie de secours désactivée par défaut (secours_actif = false ; si activée : purge après secours_jours = 30) ;
+   - compteur de contacts (public/js/hf.js → public/mesure/enregistrer.php) : clics sur les liens tel: et affichages
+     de /contact/merci/, totaux par page et par jour dans un fichier JSON mensuel hors de la racine web ;
+     ni cookie, ni adresse IP, ni identifiant ;
+   - logiciel de devis (public/api/envoi.php, public/api/accuse.php) : base Firebase / Firestore (Google),
+     e-mails par le SMTP OVH, SMS par un prestataire dont le nom reste à confirmer ;
+   - journaux techniques de l'hébergeur (OVH).
+   Aucun cookie. À mettre à jour AVANT toute évolution de ces traitements. */
 import Base from '../../layouts/Base.astro';
 import SousHero from '../../components/SousHero.astro';
 import Tbc from '../../components/Tbc.astro';
@@ -11,12 +18,16 @@ import { entreprise as e } from '../../data/entreprise';
 import legalOrdi from '../../styles/pages/legal-ordinateur.css?url';
 import legalMobile from '../../styles/pages/legal-mobile.css?url';
 
-const MAJ = { iso: '2026-11-20', texte: '20 novembre 2026' };
+const MAJ = { iso: '2026-12-07', texte: '7 décembre 2026' };
 const adresse = e.adresse ? `${e.adresse.rue}, ${e.adresse.cp} ${e.adresse.ville}` : null;
+const hebergeur = e.hebergeur?.nom ?? null;
 const sommaire = [
   { id: 'responsable', label: 'Responsable du traitement' },
   { id: 'formulaire', label: 'Demandes envoyées par le formulaire' },
+  { id: 'devis', label: 'Devis, signature, rétractation et facturation' },
+  { id: 'prestataires', label: 'Prestataires techniques et transferts' },
   { id: 'securite', label: 'Protection contre les envois abusifs' },
+  { id: 'compteur', label: 'Compteur de contacts' },
   { id: 'journaux', label: 'Journaux techniques de l\'hébergeur' },
   { id: 'contact-direct', label: 'Appels et e-mails' },
   { id: 'cookies', label: 'Cookies' },
@@ -27,14 +38,14 @@ const sommaire = [
 ---
 <Base
   titre="Politique de confidentialité | HYDROFLASH"
-  description="Données personnelles traitées par HYDROFLASH via le formulaire de demande : finalité, base légale, destinataires, durée de conservation et exercice de vos droits."
+  description="Données traitées par HYDROFLASH : formulaire, devis et signature en ligne, compteur de contacts. Finalités, prestataires, durées et vos droits."
   feuilles={[FEUILLE_CONTENU, { ordi: legalOrdi, mobile: legalMobile }]}
 >
   <SousHero
     ariane={[{ label: 'Politique de confidentialité' }]}
     surtitre="Données personnelles"
     titre="Politique de confidentialité"
-    intro="Quelles informations HYDROFLASH reçoit lorsque vous utilisez ce site, pourquoi, pendant combien de temps, et comment exercer vos droits."
+    intro="Quelles informations HYDROFLASH reçoit lorsque vous utilisez ce site ou acceptez un devis, pourquoi, qui les traite, pendant combien de temps, et comment exercer vos droits."
     actions={false}
     compact
   />
@@ -51,10 +62,11 @@ const sommaire = [
         <div class="callout callout-line lg-bref">
           <h2>En bref</h2>
           <ul class="checks">
-            <li>Ce site ne dépose aucun cookie et ne mesure pas votre navigation.</li>
-            <li>Nous recevons des données uniquement si vous remplissez le formulaire de demande.</li>
-            <li>Elles servent seulement à vous rappeler et à traiter votre demande&nbsp;: ni prospection, ni revente.</li>
-            <li>Vous pouvez à tout moment demander à les consulter, les corriger ou les supprimer.</li>
+            <li>Ce site ne dépose aucun cookie. Il compte seulement, sans vous identifier, les clics sur notre numéro et les demandes envoyées, page par page.</li>
+            <li>Nous recevons vos coordonnées si vous remplissez le formulaire de demande, puis, si vous le souhaitez, pour établir votre devis et vous facturer.</li>
+            <li>Elles servent seulement à traiter votre demande et votre intervention&nbsp;: ni prospection, ni revente.</li>
+            <li>Quelques prestataires techniques, nommés ci-dessous, les traitent pour notre compte.</li>
+            <li>Vous pouvez à tout moment demander à les consulter, les corriger ou les supprimer, dans les limites des obligations légales.</li>
           </ul>
         </div>
 
@@ -83,35 +95,69 @@ const sommaire = [
             <dt>Base légale</dt><dd>Mesures précontractuelles prises à votre demande, puis exécution du contrat (article 6.1.b du RGPD).</dd>
             <dt>Destinataires</dt>
             <dd>
-              <p>HYDROFLASH uniquement. Les données ne sont ni vendues, ni louées, ni utilisées à des fins publicitaires.</p>
-              <p>Un seul prestataire technique les traite pour notre compte&nbsp;: {e.hebergeur ? <>{e.hebergeur.nom}</> : <Tbc label="hébergeur à confirmer" />}, qui héberge à la fois le site, par lequel transite la demande, et la messagerie professionnelle dans laquelle HYDROFLASH la reçoit.</p>
+              <p>HYDROFLASH. Les données ne sont ni vendues, ni louées, ni utilisées à des fins publicitaires.</p>
+              <p>La demande transite par le site puis arrive dans la messagerie professionnelle d'HYDROFLASH, tous deux hébergés par {hebergeur ?? <Tbc label="hébergeur à confirmer" />}. Si elle donne lieu à un devis, vos coordonnées sont reprises dans notre logiciel de devis (voir la section suivante).</p>
             </dd>
-            <dt>Transfert hors de l'Union européenne</dt>
-            <dd>Aucun. Le site et la messagerie sont hébergés par {e.hebergeur ? <>{e.hebergeur.nom}</> : <Tbc label="hébergeur à confirmer" />}, en Europe&nbsp;; vos données ne quittent pas l'Union européenne.</dd>
             <dt>Durée de conservation</dt><dd>{e.dureeConservationDemandes ?? <Tbc label="durée à définir par HYDROFLASH" />}</dd>
             <dt>Photo jointe</dt><dd>La photo est convertie au format JPEG avant l'envoi&nbsp;: ses métadonnées (dont une éventuelle position GPS) sont supprimées. Elle est jointe à l'e-mail adressé à HYDROFLASH et n'est pas conservée sur le serveur du site.</dd>
-            <dt>Copie de secours</dt><dd>Pour qu'une demande ne soit pas perdue en cas de panne de la messagerie, une copie (sans la photo) peut être conservée sur le serveur, hors de l'espace public du site, puis supprimée automatiquement. <Tbc label="activation et durée à confirmer" /></dd>
+            <dt>Copie de secours</dt><dd>Désactivée par défaut. Si elle est activée, pour qu'une demande ne soit pas perdue en cas de panne de la messagerie, une copie de la demande (sans la photo) est conservée sur le serveur, hors de l'espace public du site, puis supprimée automatiquement au bout de 30&nbsp;jours.</dd>
           </dl>
           <p>Aucune décision automatisée n'est prise à partir de ces données.</p>
+
+          <h2 id="devis">Devis, signature, rétractation et facturation</h2>
+          <p>Lorsque vous nous demandez un devis, nous le préparons dans notre logiciel de devis. Il vous est envoyé par e-mail ou par SMS, avec un lien vers une page où vous pouvez le signer en ligne et, le cas échéant, exercer votre droit de rétractation.</p>
+          <dl class="kv">
+            <dt>Données traitées</dt>
+            <dd>
+              <ul>
+                <li>votre nom, votre numéro de téléphone, votre adresse e-mail et l'adresse de l'intervention&nbsp;;</li>
+                <li>le contenu du devis (prestations, formules, prix) et la description des travaux&nbsp;;</li>
+                <li>la date et l'heure de votre signature en ligne et, si vous vous rétractez, la date et l'heure de votre déclaration&nbsp;;</li>
+                <li>les factures et les informations de règlement qui s'y rapportent.</li>
+              </ul>
+            </dd>
+            <dt>Finalités</dt><dd>Établir et vous envoyer le devis, recueillir votre signature électronique, enregistrer votre éventuelle rétractation et vous en adresser l'accusé de réception par e-mail, réaliser l'intervention et la facturer.</dd>
+            <dt>Base légale</dt><dd>Mesures précontractuelles et exécution du contrat (article 6.1.b du RGPD)&nbsp;; respect de nos obligations légales, comptables et de droit de la consommation (article 6.1.c du RGPD).</dd>
+            <dt>Destinataires</dt><dd>HYDROFLASH et les prestataires techniques décrits ci-dessous, qui agissent uniquement sur nos instructions.</dd>
+            <dt>Durée de conservation</dt>
+            <dd>
+              <ul>
+                <li>devis non acceptés&nbsp;: trois ans à compter de votre dernier contact avec HYDROFLASH&nbsp;;</li>
+                <li>devis signés, factures et autres pièces comptables&nbsp;: dix ans, durée imposée par l'article L123-22 du Code de commerce.</li>
+              </ul>
+            </dd>
+          </dl>
+
+          <h2 id="prestataires">Prestataires techniques et transferts</h2>
+          <dl class="kv">
+            <dt>{hebergeur ?? 'Hébergeur'}</dt><dd>Hébergement du site et de ses formulaires, messagerie professionnelle et envoi des e-mails (devis, accusés de réception). Données hébergées en Europe.{!hebergeur && !PROD && <> <Tbc label="hébergeur à confirmer" /></>}</dd>
+            <dt>Google (Firebase)</dt><dd>Base de données du logiciel de devis (Cloud Firestore), fournie par Google Ireland Limited. Google LLC, aux États-Unis, peut accéder à ces données ou les traiter.</dd>
+            <dt>Prestataire d'envoi de SMS</dt><dd>Envoi du devis par SMS lorsque vous choisissez ce moyen&nbsp;: il reçoit votre numéro de téléphone et le texte du message.{!PROD && <> <Tbc label="nom du prestataire SMS et pays de traitement à confirmer" /></>}</dd>
+          </dl>
+          <p><strong>Transfert hors de l'Union européenne.</strong> Lorsque des données sont traitées par Google LLC aux États-Unis, ce transfert est encadré par la décision d'adéquation de la Commission européenne relative au cadre de protection des données UE–États-Unis (Data Privacy Framework), auquel Google LLC a adhéré, et par les clauses contractuelles types adoptées par la Commission européenne. Vous pouvez nous demander une copie de ces garanties à <a href={`mailto:${e.email}`}>{e.email}</a>.</p>
 
           <h2 id="securite">Protection contre les envois abusifs</h2>
           <p>Pour bloquer les envois automatisés (robots, spam), le serveur compte le nombre de demandes envoyées depuis une même connexion. Il ne conserve pas votre adresse IP elle-même, mais une empreinte calculée à partir d'elle, qui ne permet pas de la retrouver directement. Cette empreinte est effacée après 10&nbsp;minutes.</p>
           <p>Base légale&nbsp;: intérêt légitime d'HYDROFLASH à protéger son service (article 6.1.f du RGPD).</p>
 
+          <h2 id="compteur">Compteur de contacts</h2>
+          <p>Pour savoir quelles pages amènent des contacts, le site compte deux choses&nbsp;: les clics sur notre numéro de téléphone, et les demandes envoyées par le formulaire (comptées à l'affichage de la page de confirmation). Pour chacune, il enregistre uniquement l'adresse de la page et le jour, sous forme de totaux par page et par jour, dans un fichier mensuel conservé sur le serveur, hors de l'espace public du site.</p>
+          <p>Ce compteur n'utilise ni cookie, ni stockage dans votre navigateur, et n'enregistre ni votre adresse IP, ni aucun identifiant&nbsp;: il ne permet pas de savoir qui a cliqué ni de suivre votre navigation. Il ne fait appel à aucun service extérieur.</p>
+
           <h2 id="journaux">Journaux techniques de l'hébergeur</h2>
-          <p>Comme tout serveur, celui qui héberge ce site enregistre des journaux techniques (adresse IP, date et heure, page demandée, type de navigateur). Ils sont tenus par {e.hebergeur ? <>{e.hebergeur.nom}</> : <Tbc label="hébergeur à confirmer" />}, hébergeur du site, pour la sécurité et le bon fonctionnement du service. Les données de connexion permettant d'identifier l'auteur d'un contenu mis en ligne sont conservées un an, conformément à la réglementation française.</p>
+          <p>Comme tout serveur, celui qui héberge ce site enregistre des journaux techniques (adresse IP, date et heure, page demandée, type de navigateur). Ils sont tenus par {hebergeur ?? <Tbc label="hébergeur à confirmer" />}, hébergeur du site, pour la sécurité et le bon fonctionnement du service. Les données de connexion permettant d'identifier l'auteur d'un contenu mis en ligne sont conservées un an, conformément à la réglementation française.</p>
 
           <h2 id="contact-direct">Appels et e-mails</h2>
-          <p>Les boutons «&nbsp;Appeler&nbsp;» et les liens e-mail ouvrent simplement votre téléphone ou votre messagerie&nbsp;: le site n'enregistre rien. Les informations que vous nous donnez ensuite par téléphone ou par e-mail servent uniquement à traiter votre demande.</p>
+          <p>Les boutons «&nbsp;Appeler&nbsp;» et les liens e-mail ouvrent simplement votre téléphone ou votre messagerie. Un clic sur le numéro est seulement ajouté au compteur de contacts décrit plus haut, sans rien qui vous identifie. Les informations que vous nous donnez ensuite par téléphone ou par e-mail servent uniquement à traiter votre demande.</p>
 
           <h2 id="cookies">Cookies</h2>
-          <p>Ce site n'utilise aucun cookie ni autre traceur&nbsp;: pas de mesure d'audience, pas de publicité, pas de réseau social intégré. Détails sur la page <a href="/cookies/">cookies</a>.</p>
+          <p>Ce site ne dépose aucun cookie et n'utilise aucun traceur&nbsp;: pas d'outil de statistiques d'un tiers, pas de publicité, pas de réseau social intégré. Détails sur la page <a href="/cookies/">cookies</a>.</p>
 
           <h2 id="droits">Vos droits</h2>
           <p>Vous disposez des droits suivants sur vos données&nbsp;:</p>
           <ul>
             <li>droit d'accès et de rectification&nbsp;;</li>
-            <li>droit à l'effacement et à la limitation du traitement&nbsp;;</li>
+            <li>droit à l'effacement et à la limitation du traitement, sauf pour les données que la loi nous impose de conserver (pièces comptables notamment)&nbsp;;</li>
             <li>droit d'opposition (notamment pour la protection contre les envois abusifs)&nbsp;;</li>
             <li>droit à la portabilité des données que vous nous avez transmises&nbsp;;</li>
             <li>droit de définir des directives sur le sort de vos données après votre décès.</li>
@@ -126,7 +172,7 @@ const sommaire = [
           </ul>
 
           <h2 id="modifications">Mise à jour de cette politique</h2>
-          <p>Cette politique sera mise à jour avant toute évolution des traitements (par exemple l'ajout d'une mesure d'audience). Dernière mise à jour&nbsp;: <time datetime={MAJ.iso}>{MAJ.texte}</time>.</p>
+          <p>Cette politique sera mise à jour avant toute évolution des traitements (par exemple l'ajout d'un outil de statistiques ou d'un nouveau prestataire). Dernière mise à jour&nbsp;: <time datetime={MAJ.iso}>{MAJ.texte}</time>.</p>
         </div>
       </div>
     </div>

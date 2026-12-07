@@ -25,6 +25,12 @@ const ARTICLE = '/conseils/bac-a-graisse-restaurant-obligations/';
 
 const description = `Restaurants : pompage de soulagement du bac à graisse jusqu’à 1 m³, documents de suivi des déchets remis, curage du branchement. ${dispo} (76, 27).`;
 
+/** Numéros officiels confirmés (entreprise.ts) ; vide tant qu'ils ne le sont pas. */
+const statutDechets = [
+  ...(e.recepisseTransportDechets ? [`HYDROFLASH dispose d’un récépissé de déclaration de transport de déchets (n° ${e.recepisseTransportDechets.numero}).`] : []),
+  ...(e.agrementVidangeur ? [`HYDROFLASH est agréé par la préfecture ${e.agrementVidangeur.prefecture} pour la vidange (agrément n° ${e.agrementVidangeur.numero}).`] : []),
+];
+
 type Info = { k: string; v: string; lien?: string };
 const infos: Info[] = [
   { k: 'Bac à graisse', v: 'Pompage de soulagement jusqu’à 1\u00a0m³, sur devis' },
@@ -49,7 +55,7 @@ const faq = [
 ];
 ---
 <Base
-  titre="Restaurants : bac à graisse, pompage et registre à jour | HYDROFLASH"
+  titre="Restaurants : bac à graisse, pompage et registre | HYDROFLASH"
   description={description}
   feuilles={[FEUILLE_CONTENU, { ordi: cssOrdi, mobile: cssMobile }, FEUILLE_BLOCS]}
   jsonld={schemaService('Entretien des bacs à graisse pour la restauration', '/professionnels/restaurants/', description)}
@@ -78,7 +84,14 @@ const faq = [
           </ul>
           <p>Le même règlement interdit de déverser graisses et huiles de friture en quantité susceptible d’obstruer les branchements ou les collecteurs (article&nbsp;26). Hors de la Métropole, c’est le règlement de votre commune ou de votre intercommunalité qui s’applique.</p>
           <p>Concrètement, gardez pour chaque passage <strong>la date, le volume pompé et le bordereau de suivi des déchets</strong>. Après chaque pompage, nous vous remettons les documents de suivi, à conserver dans votre registre.</p>
-          {!PROD && <p><Tbc label="« société agréée » au sens du règlement : préciser l’agrément ou la déclaration dont disposera HYDROFLASH avant la mise en ligne" /></p>}
+          {/* Statut d'HYDROFLASH face à la « société agréée » du règlement (audit du 07/12/2026) : n'affiche que les
+              numéros confirmés dans entreprise.ts. Rien n'est dit sur les fosses septiques : aucune donnée du site
+              ne précise si HYDROFLASH les vidange ou non. */}
+          <h3>Le statut d’HYDROFLASH</h3>
+          {statutDechets.length > 0
+            ? <p>{statutDechets.join(' ')}</p>
+            : !PROD && <p><Tbc label="statut d’HYDROFLASH à confirmer : récépissé de déclaration de transport de déchets (n°), agrément préfectoral éventuel, et réponse à la « société agréée » du règlement" /></p>}
+          <p>Quelle que soit l’entreprise qui vidange votre bac, demandez-lui le justificatif de son statut (récépissé de déclaration de transport de déchets, agrément le cas échéant) et le bordereau de suivi des déchets&nbsp;: ce sont eux que l’exploitant du réseau peut vous demander.</p>
           <p class="note">Pour aller plus loin&nbsp;: <a href={ARTICLE}>Bac à graisse en restaurant, ce que la réglementation impose vraiment</a>.</p>
         </div>
       </div>

@@ -60,7 +60,7 @@
       if (tvaBox) tvaBox.hidden = !o.r;
       out('zone').textContent = 'Zone ' + zone + ' : ' + zoneLib[zone];
       out('delai').textContent = zone === 'A'
-        ? 'Sur place en ' + data.delaiA + ' environ'
+        ? 'Objectif : sur place en ' + data.delaiA + ' environ'
         : 'Estimé au téléphone selon votre adresse';
       out('detail').textContent = o.detail;
 
