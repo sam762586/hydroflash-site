@@ -197,8 +197,10 @@ export const entreprise = {
 
 /** Champs obligatoires pour une mise en ligne (mentions légales LCEN, NAP).
     Depuis le 07/12/2026, les CGV sont publiées (/cgv/) : l'assurance RC pro (art. 8) et les trois valeurs de
-    `cgv` (date de version, paiement à distance, délai de paiement des pros) deviennent obligatoires elles aussi. */
+    `cgv` (date de version, paiement à distance, délai de paiement des pros) deviennent obligatoires elles aussi.
+    Capital social (société commerciale : art. R123-238 du Code de commerce) et n° de TVA intracommunautaire
+    (LCEN, art. 19, pour une activité assujettie) : obligatoires depuis l'audit du 07/12/2026. */
 export const champsObligatoiresProduction = [
-  'siteUrl', 'raisonSociale', 'formeJuridique', 'siret', 'rcsOuRm', 'adresse', 'directeurPublication', 'hebergeur', 'mediateur', 'dureeConservationDemandes',
+  'siteUrl', 'raisonSociale', 'formeJuridique', 'capital', 'siret', 'rcsOuRm', 'tvaIntracom', 'adresse', 'directeurPublication', 'hebergeur', 'mediateur', 'dureeConservationDemandes',
   'assuranceRcPro', 'cgv',
 ] as const;

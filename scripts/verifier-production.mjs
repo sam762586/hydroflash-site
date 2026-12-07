@@ -5,7 +5,9 @@
  *
  * Bloquant (code de sortie 1) :
  *  (a) un champ de `champsObligatoiresProduction` (src/data/entreprise.ts) est vide (null) ;
- *  (b) dist/ contient une valeur provisoire : data-tbc, « à confirmer », « XX XX », « [À », « [VILLE] » ;
+ *  (b) dist/ contient une valeur provisoire : data-tbc, « à confirmer », « XX XX », « [À », « [VILLE] »,
+ *      le repère caché data-tbc-prod (composant <Tbc> rendu en production, valeur {{…}} des CGV non remplacée)
+ *      ou un repère {{…}} resté brut ;
  *  (c) robots.txt absent ou bloquant tout le site (Disallow: /) ;
  *  (d) une page sans <title> ou sans meta description, ou qui en contient plusieurs ;
  *      titre ou description identique sur deux pages indexables ;
@@ -73,7 +75,10 @@ const lire = (f) => fs.readFileSync(f, 'utf8').normalize('NFC');
 
 /* ---------- (b) Valeurs provisoires ---------- */
 const motifs = [
-  [/data-tbc/g, 'data-tbc'],
+  [/data-tbc(?!-prod)/g, 'data-tbc'],
+  // <Tbc> rendu en production, ou valeur {{…}} des CGV : rien de visible à l'écran, mais la valeur manque.
+  [/data-tbc-prod/g, 'valeur non confirmée rendue en production (<Tbc> ou repère des CGV)'],
+  [/\{\{[^{}\n]{1,80}\}\}/g, 'repère « {{…}} » non remplacé'],
   [/à confirmer/gi, '« à confirmer »'],
   [/XX XX/g, '« XX XX »'],
   [/\[À/g, '« [À »'],
