@@ -110,3 +110,14 @@ accord du client pour l'hébergement (service payant), accès au domaine `hydrof
 Mesures de laboratoire : les valeurs réelles (terrain) se suivent après la mise en ligne (Search Console).
 Un audit manuel RGAA reste à faire (la déclaration d'accessibilité indique « non conforme » d'ici là).
 Aperçu cliquable relatif : `python3 ../_outils/apercu_relatif.py dist <sortie>`.
+
+## Agents IA (décembre 2026)
+
+| Agent | Fichiers | Rôle |
+|---|---|---|
+| 1. Assistant du site | `public/js/assistant.js`, `public/css/assistant.css`, `public/api/assistant.php`, `src/pages/api/assistant-contexte.json.ts` | Bulle de discussion : comprend le problème, donne le prix **publié** (grille construite avec les pages), transmet la demande à contact@ avec l'accord du visiteur. |
+| 2 et 3. IA du logiciel | `public/api/ia.php` | Proposition d'observation ITV à partir d'une photo ; brouillon de relance d'un devis. Réservé aux comptes du logiciel (même contrôle que `envoi.php`). |
+| 4. Agent technique | `.github/workflows/claude.yml`, `.github/workflows/surveillance.yml`, `scripts/surveillance.mjs` | « @claude » dans une issue → modification proposée en pull request ; contrôle quotidien du site, du logiciel et des e-mails. |
+
+Commun : `public/api/lib/Ia.php`. Clé et plafonds : `config-ia.php` **hors du site** (modèle : `server/config-ia.exemple.php`).
+Sans ce fichier, l'assistant répond « indisponible » et renvoie vers le téléphone : le reste du site n'est pas touché.

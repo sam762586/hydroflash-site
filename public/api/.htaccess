@@ -14,8 +14,10 @@
   Allow from all
 </IfModule>
 
-# 2. Reautoriser le script d'envoi et celui de l'accuse de reception des retractations (accuse.php), refuse par la regle generale de la racine.
-<FilesMatch "^(envoi|accuse)\.php$">
+# 2. Reautoriser le script d'envoi, celui de l'accuse de reception des retractations (accuse.php)
+#    et ceux des agents IA (assistant.php : assistant du site ; ia.php : ITV et relances du logiciel),
+#    refuses par la regle generale de la racine.
+<FilesMatch "^(envoi|accuse|assistant|ia)\.php$">
   <IfModule mod_authz_core.c>
     Require all granted
   </IfModule>
@@ -34,7 +36,7 @@
 # puis le supprimer de nouveau.
 
 # 3. Le dossier lib/ ne doit jamais etre servi directement.
-<FilesMatch "^(PHPMailer|SMTP|Exception|Garde)\.php$">
+<FilesMatch "^(PHPMailer|SMTP|Exception|Garde|Ia)\.php$">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>
@@ -43,7 +45,7 @@
     Deny from all
   </IfModule>
 </FilesMatch>
-<FilesMatch "\.(log|txt|md|ini|bak)$|^config-mail\.php$">
+<FilesMatch "\.(log|txt|md|ini|bak)$|^config-(mail|ia)\.php$">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>

@@ -1,0 +1,57 @@
+# Agent technique : Claude Code travaille sur ce dépôt à la demande.
+#
+# UTILISATION : dans une « issue » (ou un commentaire de pull request), écrire « @claude » suivi de la demande,
+# par exemple : « @claude ajoute le champ Étage au bon d'intervention ». Claude lit le code, fait la modification
+# sur une NOUVELLE BRANCHE et propose une pull request. Rien n'est mis en ligne tant que la pull request
+# n'est pas acceptée (« Merge ») par Samuel.
+#
+# SÉCURITÉ : seul le propriétaire du dépôt (OWNER) peut déclencher l'agent. Un commentaire « @claude »
+# laissé par quelqu'un d'autre est ignoré.
+#
+# CONNEXION (une seule fois) : Settings > Secrets and variables > Actions > New repository secret
+#   - CLAUDE_CODE_OAUTH_TOKEN : jeton de l'abonnement Claude (commande « claude setup-token » sur le PC)
+#   - ou ANTHROPIC_API_KEY    : clé de l'API Anthropic (facturée à l'usage)
+name: Agent Claude
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  issues:
+    types: [opened, assigned]
+  pull_request_review:
+    types: [submitted]
+
+concurrency:
+  group: agent-claude-${{ github.event.issue.number || github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  claude:
+    if: |
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude') && github.event.comment.author_association == 'OWNER') ||
+      (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude') && github.event.comment.author_association == 'OWNER') ||
+      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude') && github.event.review.author_association == 'OWNER') ||
+      (github.event_name == 'issues' && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')) && github.event.issue.author_association == 'OWNER')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 1
+
+      - name: Claude Code
+        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_args: |
+            --append-system-prompt "Réponds en français. Lis d'abord CLAUDE.md et README.md et respecte leurs règles. Ne pousse JAMAIS sur la branche main : travaille sur une branche et propose une pull request. Ne mets jamais de secret (mot de passe, clé, jeton) dans le code. Ne lance aucune mise en ligne (déploiement Firebase, envoi OVH) : Samuel la valide lui-même. Explique la modification en termes simples dans la pull request."
