@@ -110,17 +110,34 @@ $outil = [
     ],
 ];
 
-$rep = hf_claude($cfg, [
+/* Longueur de réponse : 700 jetons coupaient les réponses longues (trois formules et leurs prix, récapitulatif suivi
+   de la transmission, dont la description du problème compte aussi). 1500 suffisent largement ; si l'API signale
+   malgré tout une réponse coupée (stop_reason « max_tokens »), on la redemande une fois avec 3000. */
+$requete = [
     'model' => (string)$cfg['modele_assistant'],
-    'max_tokens' => 700,
+    'max_tokens' => 1500,
     'system' => $systeme,
     'tools' => [$outil],
     'messages' => $messages,
-], $prive, 40);
+];
+$rep = hf_claude($cfg, $requete, $prive, 40);
+if ($rep !== null && ($rep['stop_reason'] ?? '') === 'max_tokens') {
+    hf_journal($prive, ['ASSIST-COUPE', $ip, (string)($rep['usage']['output_tokens'] ?? '')]);
+    $requete['max_tokens'] = 3000;
+    $rep2 = hf_claude($cfg, $requete, $prive, 40);
+    if ($rep2 !== null) $rep = $rep2;
+}
+$coupe = $rep !== null && ($rep['stop_reason'] ?? '') === 'max_tokens';
 if ($rep === null) hf_repond(502, ['ok' => false, 'erreur' => 'L’assistant ne répond pas. Appelez-nous au ' . $tel . ' : nous répondons 24 h/24.']);
 
 $texte = hf_claude_texte($rep);
-$appel = hf_claude_outil($rep);
+/* Une demande coupée en cours d'écriture est incomplète : elle n'est jamais transmise. */
+$appel = $coupe ? null : hf_claude_outil($rep);
+if ($coupe && $texte !== '') {
+    /* Dernier recours : on s'arrête à la fin de la dernière phrase complète, sans laisser de phrase en suspens. */
+    if (preg_match('/^(.*[.!?…])(?:\s|$)/su', $texte, $m) && mb_strlen($m[1]) > 40) $texte = $m[1];
+    $texte .= "\n\nPour la suite, le plus simple est de nous appeler au {$tel}.";
+}
 $transmis = false;
 
 if ($appel && $appel[0] === 'transmettre_demande') {
@@ -179,5 +196,5 @@ if ($appel && $appel[0] === 'transmettre_demande') {
 }
 
 if ($texte === '') $texte = 'Pouvez-vous me décrire votre problème en quelques mots ?';
-hf_journal($prive, ['ASSIST', $ip, (string)count($messages), (string)($rep['usage']['input_tokens'] ?? ''), (string)($rep['usage']['output_tokens'] ?? '')]);
+hf_journal($prive, ['ASSIST', $ip, (string)count($messages), (string)($rep['usage']['input_tokens'] ?? ''), (string)($rep['usage']['output_tokens'] ?? ''), (string)($rep['stop_reason'] ?? '')]);
 hf_repond(200, ['ok' => true, 'reponse' => $texte, 'transmis' => $transmis]);
