@@ -19,14 +19,19 @@ import { PROD, SITE_URL } from '../lib/env';
 import { entreprise as e } from '../data/entreprise';
 
 interface Props {
-  titre: string; description: string; classeBody?: string; noindex?: boolean;
+  titre: string; description: string; classeBody?: string;
+  /** true : « noindex, nofollow » ; 'follow' : « noindex, follow » (page hors index dont les liens restent suivis). */
+  noindex?: boolean | 'follow';
   feuilles?: { ordi?: string; mobile?: string }[]; jsonld?: object | object[]; barre?: 'standard' | 'urgence';
   image?: string; ogType?: 'website' | 'article';
 }
 const { titre, description, classeBody = 'p-page', noindex = false, feuilles = [], jsonld, barre = 'standard', image = '/og-image.jpg', ogType = 'website' } = Astro.props;
 const base = e.siteUrl || SITE_URL;
 const canonical = new URL(Astro.url.pathname, base).href;
-const robots = !PROD || noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
+const robots = !PROD ? 'noindex, nofollow'
+  : noindex === 'follow' ? 'noindex, follow'
+  : noindex ? 'noindex, nofollow'
+  : 'index, follow, max-image-preview:large';
 ---
 <!doctype html>
 <html lang="fr">

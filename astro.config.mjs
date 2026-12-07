@@ -4,6 +4,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { communes } from './src/data/communes.ts';
+
+/** Pages de communes en « noindex, follow » : elles sortent aussi du sitemap (voir « INDEXATION » dans communes.ts). */
+const communesNonIndexees = communes.filter((c) => !c.indexee).map((c) => `/zones-intervention/${c.slug}-${c.cp}/`);
 
 /**
  * Garde-fou : une entité HTML écrite dans une PROPRIÉTÉ de composant (titre="…&nbsp;?")
@@ -58,7 +62,9 @@ export default defineConfig({
   integrations: [
     entitesVisibles,
     sitemap({
-      filter: (page) => !/\/(contact\/merci|404)\/?$/.test(page),
+      // Hors sitemap : remerciement, 404, et pages de communes non indexées (src/data/communes.ts, `indexee: false`).
+      filter: (page) => !/\/(contact\/merci|404)\/?$/.test(page)
+        && !communesNonIndexees.some((chemin) => page.endsWith(chemin)),
       // lastmod : Google s'en sert pour decider quoi recrawler en priorite.
       // Sans date, il repasse au hasard et une page corrigee peut rester
       // desindexee des semaines.

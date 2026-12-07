@@ -145,7 +145,8 @@ const descPage = descLong.length <= 170 ? descLong : `Débouchage, curage et pom
   titre={titrePage}
   description={descPage}
   feuilles={[FEUILLE_CONTENU, { ordi: zonesOrdi, mobile: zonesMobile }]}
-  jsonld={[schemaEntreprise({ nom: c.nom, cp: c.cp, dep: c.dep }), schemaFaq(faq)]}
+  noindex={c.indexee ? false : 'follow'}
+  jsonld={[schemaEntreprise({ ville: c.indexee ? { nom: c.nom, cp: c.cp, dep: c.dep } : undefined, zone: c.zone === 'B' ? 'b' : 'a' }), schemaFaq(faq)]}
 >
   <SousHero
     ariane={[{ label: "Zones d'intervention", href: '/zones-intervention/' }, { label: departement, href: pageDep }, { label: c.nom }]}
