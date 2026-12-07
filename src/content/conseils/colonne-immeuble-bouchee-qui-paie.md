@@ -11,7 +11,7 @@ prestationsLiees:
   - curage-canalisation
 ---
 
-C'est la question qui revient à chaque intervention en immeuble, souvent au mauvais moment : l'eau remonte dans une douche du rez-de-chaussée, trois logements sont concernés, et personne ne veut commander l'intervention de peur de la payer.
+C'est une question qui se pose dès qu'une colonne d'immeuble se bouche, souvent au mauvais moment : l'eau remonte dans une douche du rez-de-chaussée, trois logements sont concernés, et personne ne veut commander l'intervention de peur de la payer.
 
 La règle de fond est simple. Ce qui la complique, c'est qu'elle dépend d'une seule chose : **où se trouve exactement le bouchon**.
 
@@ -33,7 +33,7 @@ Et si le problème existait déjà à l'entrée dans les lieux et avait été si
 
 ## En copropriété : la colonne est une partie commune
 
-C'est le point décisif, et celui qu'on nous explique le plus souvent sur place.
+C'est le point décisif, et souvent le moins bien connu.
 
 Dans un immeuble, chaque logement possède ses canalisations privatives — celles qui ne desservent que lui — puis elles se raccordent à une **colonne d'évacuation commune**, qui descend jusqu'au collecteur en pied d'immeuble.
 

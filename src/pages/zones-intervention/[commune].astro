@@ -2,7 +2,10 @@
 /* Une page par commune couverte (src/data/communes.ts).
    Rien n'est inventé : population INSEE, zone tarifaire issue de la grille, bassin
    repris des pages départementales. Le texte varie selon le tissu urbain et la zone,
-   pour que deux communes ne donnent pas la même page. */
+   pour que deux communes ne donnent pas la même page.
+   Audit du 07/12/2026 : HYDROFLASH démarre son activité début 2027. Aucun constat d'activité passée
+   (« nous intervenons surtout… », « nous y sommes généralement… ») : des généralités vraies sur le métier et
+   l'habitat, et le délai présenté comme un objectif (entreprise.delaiZoneA). */
 import Base from '../../layouts/Base.astro';
 import SousHero from '../../components/SousHero.astro';
 import Faq from '../../components/Faq.astro';
@@ -63,17 +66,17 @@ const libZone =
    clonées comme du contenu dupliqué et n'en garde qu'une. Le texte se compose donc
    de trois variantes par type d'habitat, choisies par le nom de la commune, plus
    une phrase propre au secteur géographique. Rien n'est inventé : ce sont des
-   constats de métier, vrais partout, formulés différemment. */
+   généralités de métier, vraies partout, formulées différemment. */
 const variantes: Record<Commune['tissu'], string[]> = {
   urbain: [
-    `l'essentiel de nos interventions concerne des immeubles et des copropriétés : colonnes d'évacuation communes, branchements en sous-sol, regards de pied d'immeuble. Un bouchon de colonne se signale souvent par un refoulement chez le voisin du bas, pas chez celui qui l'a causé — d'où l'intérêt d'identifier le point exact avant de casser quoi que ce soit.`,
-    `nous intervenons surtout en habitat collectif. Dans un immeuble, le bouchon est rarement là où l'eau remonte : il se forme plus bas, dans la colonne ou le collectif, et c'est le logement du rez-de-chaussée qui encaisse. Le passage caméra sert à situer le défaut avant d'engager des travaux.`,
-    `les réseaux sont denses et souvent anciens : colonnes d'immeubles, branchements enterrés sous la voirie, regards difficiles d'accès. Nous commençons par chercher d'où vient le problème, parce qu'un débouchage au jugé sur un réseau collectif se refait dans les trois mois.`,
+    `l'habitat collectif est très présent : immeubles et copropriétés, colonnes d'évacuation communes, branchements en sous-sol, regards de pied d'immeuble. Un bouchon de colonne se signale souvent par un refoulement chez le voisin du bas, pas chez celui qui l'a causé — d'où l'intérêt d'identifier le point exact avant de casser quoi que ce soit.`,
+    `beaucoup de logements sont en immeuble. Dans un immeuble, le bouchon est rarement là où l'eau remonte : il se forme plus bas, dans la colonne ou le collectif, et c'est le logement du rez-de-chaussée qui encaisse. Le passage caméra sert à situer le défaut avant d'engager des travaux.`,
+    `les réseaux sont denses et souvent anciens : colonnes d'immeubles, branchements enterrés sous la voirie, regards difficiles d'accès. Notre méthode : chercher d'abord d'où vient le problème, parce qu'un débouchage au jugé sur un réseau collectif risque de ne pas tenir.`,
   ],
   periurbain: [
-    `nous intervenons autant sur des maisons individuelles que sur des petits collectifs. En secteur pavillonnaire, les bouchons se forment le plus souvent sur le branchement entre la maison et le réseau public, à l'endroit où les racines et les graisses s'accumulent.`,
-    `l'habitat est surtout pavillonnaire. Le point faible, c'est presque toujours le regard de visite ou le branchement sous le jardin : des années de graisses de cuisine et quelques racines d'arbre suffisent à réduire une canalisation de moitié sans que personne ne s'en aperçoive.`,
-    `nous travaillons principalement sur des maisons avec jardin. Quand plusieurs évacuations se bouchent en même temps — évier, douche, WC —, le problème n'est pas dans la maison mais sur le collecteur extérieur. C'est exactement ce que l'hydrocurage traite.`,
+    `on y trouve aussi bien des maisons individuelles que des petits collectifs. En secteur pavillonnaire, les bouchons se forment le plus souvent sur le branchement entre la maison et le réseau public, à l'endroit où les racines et les graisses s'accumulent.`,
+    `l'habitat est surtout pavillonnaire. Le point faible, c'est souvent le regard de visite ou le branchement sous le jardin : des années de graisses de cuisine et quelques racines d'arbre suffisent à réduire une canalisation de moitié sans que personne ne s'en aperçoive.`,
+    `les maisons avec jardin sont nombreuses. Quand plusieurs évacuations se bouchent en même temps — évier, douche, WC —, le problème n'est pas dans la maison mais sur le collecteur extérieur. C'est exactement ce que l'hydrocurage traite.`,
   ],
   bourg: [
     `l'habitat est majoritairement individuel, avec des réseaux parfois anciens et, dans les secteurs non raccordés, des installations autonomes. Le passage caméra est souvent ce qui évite des travaux de terrassement inutiles.`,
@@ -121,8 +124,8 @@ const faq = [
     a: `Oui, ${dispo}. Pour un particulier, c'est au même prix qu'en journée : aucune majoration la nuit, le week-end ni les jours fériés (<a href="/tarifs/">voir la grille</a>). Le prix vous est annoncé au téléphone avant que nous partions.` },
   { q: `Quel est le délai d'intervention ${aNom} ?`,
     a: c.zone === 'A'
-      ? `${c.nom} est en zone A, à moins de 20 km de notre base : nous y sommes généralement <strong>en ${e.delaiZoneA}</strong>. Ce délai reste indicatif, il dépend de l'heure et de la position de nos équipes au moment de votre appel : nous vous le confirmons au téléphone, au ${tel}.`
-      : `${c.nom} est en zone B, au-delà de 20 km de Rouen : le délai dépend de la route et de la position de nos équipes. Nous vous donnons une estimation honnête au téléphone, lors de l'appel, au ${tel}. Nous préférons annoncer un créneau tenable plutôt qu'une promesse qui ne le serait pas.` },
+      ? `${c.nom} est en zone A${c.slug === 'rouen' ? '' : ', à moins de 20 km de Rouen'} : notre objectif est d'être sur place <strong>en ${e.delaiZoneA} environ</strong>. C'est un objectif, pas une garantie : le délai dépend de l'heure et de la circulation au moment de votre appel. Nous vous le confirmons au téléphone, au ${tel}.`
+      : `${c.nom} est en zone B, au-delà de 20 km de Rouen : le délai dépend de la route et de l'heure de votre appel. Nous vous donnons une estimation honnête au téléphone, lors de l'appel, au ${tel}. Nous préférons annoncer un créneau tenable plutôt qu'une promesse qui ne le serait pas.` },
   { q: `Intervenez-vous pour les syndics et les professionnels ${deNom} ?`,
     a: `Oui. Copropriétés, bailleurs, commerces, restaurants et industries : colonnes, branchements, bacs à graisse, réseaux complets. Le passage caméra permet de garder une trace de l'état du réseau, et le rapport vous est transmis par e-mail, photos comprises. Voir la page <a href="/professionnels/">Professionnels et syndics</a>.` },
 ];
@@ -154,7 +157,7 @@ const descPage = descLong.length <= 170 ? descLong : `Débouchage, curage et pom
     <div class="wrap c-grid2">
       <div>
         <p class="sec-label">{departement} · {c.bassin}</p>
-        <h2 class="h2" id="t-ville">Nos interventions <em>{aNom}</em></h2>
+        <h2 class="h2" id="t-ville">Vos canalisations <em>{aNom}</em></h2>
         <div class="prose zprose">
           <p set:html={contexte} />
           <p>{c.population ? <>{c.nom} compte {hab}&nbsp;habitants et se situe</> : <>{c.nom} se situe</>} en <strong>{libZone}</strong> de notre grille tarifaire. Nous couvrons l'ensemble de <a href={pageDep}>{leDep}</a>, avec un seul numéro&nbsp;: <a class="tel" href={e.telephone.lien}>{e.telephone.affiche}</a>.</p>
@@ -167,7 +170,7 @@ const descPage = descLong.length <= 170 ? descLong : `Débouchage, curage et pom
         <dt>Débouchage hydrocureur</dt><dd>à partir de {eurTtc(ttcHydro)} TTC, déplacement et 1<sup>re</sup>&nbsp;heure compris</dd>
         <dt>TVA</dt><dd>{noteTva}{tvaReduiteActive && <> (<a href="/tarifs/#tva">conditions</a>)</>}</dd>
         <dt>Devis</dt><dd>Gratuit, sans engagement</dd>
-        <dt>Délai d'intervention</dt><dd>{c.zone === 'A' ? `Généralement ${e.delaiZoneA}` : 'Estimé au téléphone, selon la route'}</dd>
+        <dt>Délai d'intervention</dt><dd>{c.zone === 'A' ? `Objectif : environ ${e.delaiZoneA}` : 'Estimé au téléphone, selon la route'}</dd>
         <dt>Disponibilité</dt><dd>{dispo}</dd>
       </dl>
     </div>

@@ -12,6 +12,7 @@
 import { entreprise as e } from './entreprise';
 import { SITE_URL } from '../lib/env';
 import { eur, ttc, TVA_NORMALE } from '../lib/prix';
+import { livrableConfort } from './formules';
 
 export type Bloc = { p?: string; cadre?: string; ul?: string[] };
 export type Article = { n: number; titre: string; blocs: Bloc[] };
@@ -55,7 +56,7 @@ export const cgv = {
       { p: '4.2 Avant un curage haute pression, nous vous demandons de fermer les abattants des WC ; nous protégeons les appareils sanitaires situés en contrebas, qui peuvent projeter de l’eau.' },
       { p: '4.3 Si une canalisation ou un regard est susceptible de contenir de l’amiante (amiante-ciment), l’intervention peut être suspendue ou adaptée, et nous pouvons vous demander le résultat d’un repérage avant de poursuivre.' },
       { p: '4.4 Nos techniciens peuvent refuser ou interrompre une intervention qui présente un danger pour les personnes (espace confiné non sécurisé, risque d’effondrement, présence de gaz).' },
-      { p: '4.5 En fin d’intervention, l’écoulement est vérifié avec vous et un bon d’intervention est établi. Les vidéos, photos et rapports prévus par la formule vous sont transmis par e-mail.' },
+      { p: '4.5 En fin d’intervention, l’écoulement est vérifié avec vous et un bon d’intervention est établi. Les images du contrôle caméra et les rapports d’inspection prévus par la formule vous sont transmis par e-mail.' },
       { p: '4.6 Après un pompage, les documents de suivi des déchets vous sont remis : conservez-les.' },
     ] },
     { n: 5, titre: 'Paiement', blocs: [
@@ -71,7 +72,7 @@ export const cgv = {
     ] },
     { n: 7, titre: 'Garanties', blocs: [
       { p: '**7.1 Notre responsabilité.** Nous sommes responsables de la bonne exécution de nos prestations. Aucune disposition des présentes conditions ne limite votre droit à réparation en cas de manquement de notre part. Les garanties légales applicables aux pièces fournies restent dues.' },
-      { p: '**7.2 Pas de réintervention gratuite, sauf formule Sérénité.** Les formules Essentiel et Confort, comme toutes nos autres prestations (curage, détartrage, pompage, inspection caméra, entretien de pompes de relevage), ne comprennent pas de réintervention gratuite, sauf mention contraire sur le devis : un nouveau bouchon ou une nouvelle intervention après notre départ est facturé selon la grille en vigueur. L’écoulement est vérifié avec vous avant notre départ ; avec la formule Confort, la vidéo transmise montre aussi l’état du tronçon à notre départ. Un problème qui réapparaît à cause d’un défaut de notre intervention relève toutefois de notre responsabilité (art. 7.1) : nous revenons sans frais.' },
+      { p: `**7.2 Pas de réintervention gratuite, sauf formule Sérénité.** Les formules Essentiel et Confort, comme toutes nos autres prestations (curage, détartrage, pompage, inspection caméra, entretien de pompes de relevage), ne comprennent pas de réintervention gratuite, sauf mention contraire sur le devis : un nouveau bouchon ou une nouvelle intervention après notre départ est facturé selon la grille en vigueur. L’écoulement est vérifié avec vous avant notre départ ; avec la formule Confort, ${livrableConfort.cgv} montrent aussi l’état du tronçon à notre départ. Un problème qui réapparaît à cause d’un défaut de notre intervention relève toutefois de notre responsabilité (art. 7.1) : nous revenons sans frais.` },
       { cadre: `**7.3 Formule Sérénité : réintervention gratuite pendant ${mois} mois.**`, ul: [
         `**Durée :** ${mois} mois à compter de la date de l’intervention.`,
         '**Périmètre :** le tronçon curé et inspecté, tel que décrit dans le rapport d’inspection remis avec la formule.',

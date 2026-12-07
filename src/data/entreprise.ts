@@ -91,7 +91,7 @@ export const entreprise = {
       garantieMois: 3,
     },
   },
-  rappel: 'immédiat', // demande « Être rappelé »
+  rappel: 'immédiat', // demande « Être rappelé » : confirmé par le client le 18/11/2026 (CLAUDE.md, règle 3)
   zone: {
     libelle: 'Seine-Maritime (76) et Eure (27)',
     departements: [
@@ -166,7 +166,12 @@ export const entreprise = {
       Le Havre ou Bernay sont à plus de 75 km : annoncer 30 minutes partout serait
       une promesse intenable. Hors zone A, le délai est estimé au téléphone. */
   delaiZoneA: '30 minutes',
-  delaiIntervention: 'Environ 30\u00a0minutes sur Rouen et 20\u00a0km autour. Au-delà, le délai vous est estimé au téléphone selon votre adresse.',
+  /** Audit du 07/12/2026 : l'activité démarre début 2027, il n'y a donc aucun historique d'interventions.
+      Le délai s'annonce comme un OBJECTIF, jamais comme un constat (« généralement », « en général », « nous y
+      sommes en… »). Texte court (encarts, calculateur, pages de communes) et texte complet ci-dessous.
+      Garder la durée en phase avec delaiZoneA. */
+  delaiObjectif: 'objectif : environ 30 minutes sur Rouen et 20 km autour',
+  delaiIntervention: 'Notre objectif\u00a0: être sur place en 30\u00a0minutes environ sur Rouen et 20\u00a0km autour. Au-delà, le délai vous est estimé au téléphone selon votre adresse.',
   devisAvantIntervention: true,
   /** Le devis ne coûte rien. Attention : le DÉPLACEMENT, lui, est facturé quand
       l'intervention s'avère impossible (prestation « Diagnostic ou déplacement seul »).
