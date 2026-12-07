@@ -58,8 +58,10 @@ return [
     // Ex. 'HTTP_X_FORWARDED_FOR' — à vérifier auprès de l'hébergeur avant de l'activer.
     'entete_ip' => '',
 
-    // Limitation de débit : au plus 5 envois par adresse IP sur 10 minutes (600 s).
+    // Limitation de débit : au plus 5 envois par adresse IP (ou par bloc IPv6 /64) sur 10 minutes (600 s),
+    // et au plus 30 envois sur la même durée tous visiteurs confondus (protection contre un envoi massif).
     'limite_envois' => 5,
+    'limite_globale' => 30,
     'limite_fenetre' => 600,
 
     // Délai entre l'affichage de la page et l'envoi : entre 3 s (robots) et 2 h (page trop ancienne).

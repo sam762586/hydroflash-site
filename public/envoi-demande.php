@@ -56,6 +56,7 @@ function hf_config(): array
         'entete_ip' => '',
         'limite_envois' => 5,
         'limite_fenetre' => 600,
+        'limite_globale' => 30,
         'delai_min' => 3,
         'delai_max' => 7200,
         'photo_max_octets' => 8 * 1024 * 1024,
@@ -116,7 +117,7 @@ function hf_valider_config(array $c): array
     if (!preg_match('#^/[A-Za-z0-9/_-]*$#', (string) $c['url_merci'])) {
         throw new RuntimeException('configuration : « url_merci » doit être un chemin du site (ex. /contact/merci/)');
     }
-    foreach (['limite_envois', 'limite_fenetre', 'delai_min', 'delai_max', 'photo_max_octets', 'photo_max_pixels', 'photo_cote_max', 'photo_qualite', 'secours_jours'] as $k) {
+    foreach (['limite_envois', 'limite_globale', 'limite_fenetre', 'delai_min', 'delai_max', 'photo_max_octets', 'photo_max_pixels', 'photo_cote_max', 'photo_qualite', 'secours_jours'] as $k) {
         if (!is_int($c[$k]) || $c[$k] < 1) {
             throw new RuntimeException("configuration : « $k » doit être un entier positif");
         }
@@ -210,8 +211,7 @@ function hf_echec(int $statut, string $message, array $cfg = [], string $retour 
     $h = static fn (string $t): string => htmlspecialchars($t, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     echo '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<meta name="robots" content="noindex"><title>Demande non envoyée | HYDROFLASH</title>'
-        . '<style>body{margin:0;background:#F2F3F5;color:#14161A;font:18px/1.55 Arial,sans-serif}main{max-width:36em;margin:8vh auto;padding:24px}'
-        . 'h1{font-size:30px;line-height:1.1;margin:0 0 16px}a{color:#C2470A;font-weight:700}.btn{display:inline-block;margin:18px 0 8px;padding:14px 22px;border-radius:999px;background:#F26A1B;color:#14161A;text-decoration:none}</style>'
+        . '<link rel="stylesheet" href="/css/demande-erreur.css">'
         . '</head><body><main><h1>Votre demande n\'a pas été envoyée</h1><p>' . $message . '</p>'
         . '<p><a class="btn" href="' . $h($lien) . '">Appeler le ' . $h($num) . '</a></p>'
         . '<p><a href="' . $h($retour) . '">Revenir au formulaire</a></p></main></body></html>';
@@ -283,7 +283,7 @@ function hf_valider(array $post): array
     if (mb_strlen($message) > 2000) {
         throw new HfErreur(422, 'Votre message ne doit pas dépasser 2&nbsp;000 caractères.');
     }
-    $origine = is_string($post['origine'] ?? null) && preg_match('#^/[A-Za-z0-9/_-]{0,120}$#', $post['origine']) ? $post['origine'] : '/';
+    $origine = is_string($post['origine'] ?? null) && preg_match('#^/(?!/)[A-Za-z0-9/_-]{0,120}$#', $post['origine']) ? $post['origine'] : '/';
     return [
         'nom' => $nom,
         'tel' => $tel,
@@ -297,15 +297,30 @@ function hf_valider(array $post): array
 
 /* ===================================================================== Anti-abus */
 
-/** Limitation de débit : $poids envois comptés par empreinte d'IP sur la fenêtre. Fichiers hors racine web. */
-function hf_limiter(array $cfg, string $ip, int $poids): bool
+/** Clé de limitation d'une adresse : l'adresse IPv4 entière, ou le préfixe /64 d'une adresse IPv6
+ *  (un seul abonné dispose de milliards d'adresses IPv6 dans son /64 : les compter une à une ne limiterait rien). */
+function hf_cle_ip(string $ip): string
 {
+    if (str_contains($ip, ':')) {
+        $bin = @inet_pton($ip);
+        if ($bin !== false && strlen($bin) === 16) {
+            return 'v6:' . bin2hex(substr($bin, 0, 8));
+        }
+    }
+    return $ip;
+}
+
+/** Limitation de débit : $poids envois comptés par empreinte d'IP sur la fenêtre. Fichiers hors racine web.
+ *  $limite permet un plafond différent (plafond global, tous visiteurs confondus). */
+function hf_limiter(array $cfg, string $ip, int $poids, ?int $limite = null): bool
+{
+    $limite ??= (int) $cfg['limite_envois'];
     $dossier = $cfg['dossier_donnees'] . '/limites';
     $maintenant = time();
     try {
         hf_dossier($dossier);
         hf_purger_dossier($dossier, $cfg['limite_fenetre']);
-        $cle = substr(hash_hmac('sha256', $ip, $cfg['secret']), 0, 40);
+        $cle = substr(hash_hmac('sha256', hf_cle_ip($ip), $cfg['secret']), 0, 40);
         $fp = fopen($dossier . '/' . $cle . '.json', 'c+');
         if ($fp === false) {
             throw new RuntimeException('ouverture impossible');
@@ -314,7 +329,7 @@ function hf_limiter(array $cfg, string $ip, int $poids): bool
             flock($fp, LOCK_EX);
             $liste = json_decode((string) stream_get_contents($fp), true);
             $liste = array_values(array_filter(is_array($liste) ? $liste : [], static fn ($t) => is_int($t) && $t > $maintenant - $cfg['limite_fenetre']));
-            $autorise = count($liste) + $poids <= $cfg['limite_envois'];
+            $autorise = count($liste) + $poids <= $limite;
             if ($autorise) {
                 array_push($liste, ...array_fill(0, $poids, $maintenant));
             }
@@ -763,7 +778,8 @@ try {
     if ($t0 === '' && hf_veut_json()) {
         throw new HfErreur(400, $recharger);
     }
-    if (!hf_limiter($cfg, hf_ip($cfg), $t0 === '' ? 2 : 1)) {
+    if (!hf_limiter($cfg, hf_ip($cfg), $t0 === '' ? 2 : 1)
+        || !hf_limiter($cfg, '*tous-les-visiteurs*', 1, max(1, (int) $cfg['limite_globale']))) {
         throw new HfErreur(429, 'Plusieurs demandes ont déjà été envoyées en quelques minutes. Pour une urgence, appelez-nous directement au <a href="'
             . htmlspecialchars($cfg['telephone_lien']) . '">' . htmlspecialchars($cfg['telephone_affiche']) . '</a>.');
     }
@@ -796,7 +812,7 @@ try {
     hf_secours($cfg, $copie, $demande, $photo !== null, true);
     hf_succes($cfg['url_merci']);
 } catch (HfErreur $e) {
-    $retour = is_string($_POST['origine'] ?? null) && preg_match('#^/[A-Za-z0-9/_-]{0,120}$#', $_POST['origine']) ? $_POST['origine'] : '/contact/';
+    $retour = is_string($_POST['origine'] ?? null) && preg_match('#^/(?!/)[A-Za-z0-9/_-]{0,120}$#', $_POST['origine']) ? $_POST['origine'] : '/contact/';
     hf_echec($e->statut, $e->getMessage(), $cfg, $retour);
 } catch (Throwable $e) {
     error_log('[hydroflash] erreur : ' . $e->getMessage());

@@ -19,17 +19,23 @@ jobs:
   construire-et-envoyer:
     runs-on: ubuntu-latest
     steps:
+      # Actions figées sur une version précise (empreinte du commit) : une étiquette « v4 » peut être déplacée
+      # par un tiers qui prendrait la main sur le dépôt de l'action, l'empreinte ne peut pas l'être.
       - name: Récupérer le code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Installer Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
           cache: 'npm'
 
+      # --ignore-scripts : aucun script d'installation des paquets n'est exécuté (le site se construit sans eux),
+      # ce qui ferme la porte à un paquet piégé qui voudrait lire le mot de passe SFTP pendant l'installation.
       - name: Installer les dépendances
-        run: npm ci
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Construire le site
         run: npm run build
@@ -43,12 +49,21 @@ jobs:
       # CETTE ÉTAPE RESTE APRÈS LA MISE EN LIGNE PUBLIQUE, ainsi que la ligne
       # « put » de l'étape d'envoi : sans elles, le relevé renverrait une erreur.
       #
-      # Ci-dessous une empreinte bcrypt de coût 12 : le mot de passe en clair
-      # n'est nulle part dans le dépôt et ne peut pas être retrouvé à partir
-      # d'elle. Pour le changer, regénérer la ligne avec :
-      #   htpasswd -nbB hydroflash "<nouveau mot de passe>"
+      # La ligne vient de préférence du secret GitHub HTPASSWD_LIGNE (Settings > Secrets and variables >
+      # Actions), à créer avec :  htpasswd -nbB hydroflash "<nouveau mot de passe>"
+      # Le dépôt étant public, l'empreinte écrite ci-dessous en secours est visible de tous : elle ne livre pas
+      # le mot de passe, mais permet de tenter de le deviner hors ligne. Une fois le secret créé (avec un
+      # NOUVEAU mot de passe), supprimer la ligne de secours.
       - name: Mot de passe (site en préparation + relevé des contacts)
-        run: echo 'hydroflash:$2y$12$KNCcghV4Z2n6nACo2hrE6ejqnceKBMzoABY8QpNbByfy771Hu5lau' > .htpasswd-hydroflash
+        env:
+          HTPASSWD_LIGNE: ${{ secrets.HTPASSWD_LIGNE }}
+        run: |
+          if [ -n "$HTPASSWD_LIGNE" ]; then
+            printf '%s\n' "$HTPASSWD_LIGNE" > .htpasswd-hydroflash
+          else
+            echo "::warning::Secret HTPASSWD_LIGNE absent : empreinte de secours du dépôt utilisée."
+            echo 'hydroflash:$2y$12$KNCcghV4Z2n6nACo2hrE6ejqnceKBMzoABY8QpNbByfy771Hu5lau' > .htpasswd-hydroflash
+          fi
 
       # Tant que la société n'a pas de SIRET, le site entier est privé : accès par
       # mot de passe (identifiant « hydroflash ») et invisible des moteurs de
@@ -97,11 +112,24 @@ jobs:
           # recopié dans la ligne de commande, donc ni visible dans la liste des processus
           # ni sensible aux caractères spéciaux qu'il contient.
           LFTP_PASSWORD: ${{ secrets.OVH_FTP_PASSWORD }}
+          # Empreinte du serveur SFTP d'OVH (secret SFTP_KNOWN_HOSTS, obtenu sur un poste de confiance avec
+          #   ssh-keyscan ftp.cluster129.hosting.ovh.net
+          # ). Avec elle, l'envoi refuse un serveur qui se ferait passer pour OVH ; sans elle, la clé du serveur
+          # est acceptée les yeux fermés (ancien comportement), avec un avertissement dans le journal.
+          SFTP_KNOWN_HOSTS: ${{ secrets.SFTP_KNOWN_HOSTS }}
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq lftp
+          if [ -n "$SFTP_KNOWN_HOSTS" ]; then
+            mkdir -p ~/.ssh && chmod 700 ~/.ssh
+            printf '%s\n' "$SFTP_KNOWN_HOSTS" > ~/.ssh/known_hosts && chmod 600 ~/.ssh/known_hosts
+            CONFIRMER=no
+          else
+            echo "::warning::Secret SFTP_KNOWN_HOSTS absent : la clé du serveur SFTP n'est pas vérifiée."
+            CONFIRMER=yes
+          fi
           lftp -c "
-            set sftp:auto-confirm yes;
+            set sftp:auto-confirm $CONFIRMER;
             set net:max-retries 3;
             set net:timeout 30;
             open --user uzdjkzv --env-password sftp://ftp.cluster129.hosting.ovh.net;
