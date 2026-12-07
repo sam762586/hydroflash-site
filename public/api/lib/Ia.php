@@ -218,11 +218,14 @@ function hf_envoyer(array $mail, string $dest, string $sujet, string $corps, str
 /**
  * Met une demande de l'assistant de côté pour le logiciel : elle apparaît au bureau dans le bandeau
  * « Demandes reçues par le site » (api/demandes.php), comme une demande du formulaire.
- * Seulement si le formulaire l'a activé (config-hydroflash.php : 'file_logiciel' => true). Ne bloque jamais.
+ * Même règle que le formulaire (envoi-demande.php) : activée par défaut, coupée seulement par
+ * 'file_logiciel' => false dans config-hydroflash.php. Auparavant, l'absence de la clé (fichier écrit avant
+ * l'arrivée de la file, le 03/12/2026) coupait la file pour l'assistant alors qu'elle restait active pour le formulaire.
+ * Ne bloque jamais.
  */
 function hf_ia_file_logiciel(array $fiche): void {
     $cfg = hf_config_hors_site('config-hydroflash.php', false);
-    if (empty($cfg['file_logiciel'])) return;
+    if (($cfg['file_logiciel'] ?? true) === false) return;
     try {
         $dossier = dirname(__DIR__, 3) . '/hf-prive/file-logiciel';
         if (!is_dir($dossier)) @mkdir($dossier, 0700, true);
