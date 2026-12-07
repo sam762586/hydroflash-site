@@ -220,6 +220,7 @@ main { position: relative; }
 .price-note li .ic { color: var(--o-text); }
 .price-note .pn-ok b { color: var(--o-text); }
 .pn-link { display: inline-flex; align-items: center; gap: 8px; font-weight: 650; font-size: 15.5px; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+.pn-sup { grid-column: 1 / -1; margin-top: -6px; font-size: 13.5px; line-height: 1.45; color: var(--grey); }
 .reass-note { margin-top: 14px; display: flex; justify-content: flex-end; color: var(--grey); font-size: 11px; }
 
 /* ---------- Sections génériques ---------- */

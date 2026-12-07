@@ -10,12 +10,13 @@ import Base from '../../layouts/Base.astro';
 import SousHero from '../../components/SousHero.astro';
 import Faq from '../../components/Faq.astro';
 import ContactCta from '../../components/ContactCta.astro';
+import MentionPrix from '../../components/MentionPrix.astro';
 import { FEUILLE_CONTENU } from '../../lib/feuilles';
 import { services } from '../../data/services';
 import { communes, voisines, memeDepartement, type Commune } from '../../data/communes';
 import { entreprise as e } from '../../data/entreprise';
 import { schemaEntreprise, schemaFaq } from '../../lib/schema';
-import { ttc, tauxParticulier, tvaReduiteActive, regleTva, eur as eurTtc } from '../../lib/prix';
+import { ttc, tauxParticulier, tvaReduiteActive, regleTva, eur as eurTtc, mentionPrix } from '../../lib/prix';
 import zonesOrdi from '../../styles/pages/zones-ordinateur.css?url';
 import zonesMobile from '../../styles/pages/zones-mobile.css?url';
 
@@ -52,6 +53,8 @@ const prixManuel = c.zone === 'B' ? manuel.b! : manuel.a!;
 const prixHydro = c.zone === 'B' ? hydro.b! : hydro.a!;
 /* Prix TTC pour un particulier (TVA à 10 % si confirmée : logement achevé depuis plus de deux ans). */
 const ttcManuel = ttc(prixManuel, tauxParticulier(manuel));
+/* Zone de la page pour la mention des suppléments ; commune à cheval : les deux montants. */
+const zonePrix = c.zone === 'A' ? 'a' as const : c.zone === 'B' ? 'b' as const : undefined;
 const ttcHydro = ttc(prixHydro, tauxParticulier(hydro));
 const noteTva = tvaReduiteActive
   ? `${t.tvaReduitePct}\u00a0% pour un logement achevé depuis plus de 2\u00a0ans, ${t.tvaPct}\u00a0% sinon`
@@ -119,7 +122,7 @@ const proches = (voisines(c).length ? voisines(c) : memeDepartement(c)).slice(0,
 
 const faq = [
   { q: `Combien coûte un débouchage ${aNom} ?`,
-    a: `Pour un particulier, un débouchage manuel est à ${eurTtc(ttcManuel)} TTC, un débouchage à l'hydrocureur à ${eurTtc(ttcHydro)} TTC, déplacement et première heure compris${tvaReduiteActive ? `, ${regleTva.court}` : ''}. ${c.nom} est ${libZone}.${c.zone === 'AB' ? ' Selon l\'adresse exacte, le tarif retenu est celui de la zone A ou de la zone B : nous vous le confirmons au téléphone, avant tout déplacement.' : ''} Le détail complet est sur notre <a href="/tarifs/">grille tarifaire</a> et, pour les particuliers, ces prix valent de jour comme de nuit, sans majoration. Le devis est gratuit.` },
+    a: `Pour un particulier, un débouchage manuel est à ${eurTtc(ttcManuel)} TTC, un débouchage à l'hydrocureur à ${eurTtc(ttcHydro)} TTC, déplacement et première heure compris${tvaReduiteActive ? `, ${regleTva.court}` : ''}. ${c.nom} est ${libZone}.${c.zone === 'AB' ? ' Selon l\'adresse exacte, le tarif retenu est celui de la zone A ou de la zone B : nous vous le confirmons au téléphone, avant tout déplacement.' : ''} Le détail complet est sur notre <a href="/tarifs/">grille tarifaire</a> et, pour les particuliers, ces prix valent de jour comme de nuit, sans majoration. Le devis est gratuit. Suppléments possibles : ${mentionPrix({ zone: zonePrix })}` },
   { q: `Intervenez-vous la nuit et le week-end ${aNom} ?`,
     a: `Oui, ${dispo}. Pour un particulier, c'est au même prix qu'en journée : aucune majoration la nuit, le week-end ni les jours fériés (<a href="/tarifs/">voir la grille</a>). Le prix vous est annoncé au téléphone avant que nous partions.` },
   { q: `Quel est le délai d'intervention ${aNom} ?`,
@@ -186,7 +189,7 @@ const descPage = descLong.length <= 170 ? descLong : `Débouchage, curage et pom
       <ul class="checks">
         <li><strong>Devis gratuit et sans engagement</strong>, par téléphone ou depuis le <a href="/contact/">formulaire</a>.</li>
         <li><strong>Le prix annoncé est le prix payé</strong>, dès lors que l'intervention correspond à ce que vous nous avez décrit.</li>
-        <li><strong>Aucun frais caché.</strong> Déplacement et première heure sont compris dans le forfait.</li>
+        <li><strong>Aucun frais caché.</strong> Déplacement et première heure sont compris dans le forfait. <MentionPrix balise="span" classe="" court zone={zonePrix} /></li>
         <li><strong>Aucune majoration pour les particuliers</strong> la nuit, le week-end ni les jours fériés&nbsp;: <a href="/tarifs/">voir la grille</a>.</li>
         <li><strong>Si nous découvrons autre chose sur place</strong>, nous vous le disons et vous donnons le nouveau prix. Rien ne démarre sans votre accord.</li>
       </ul>

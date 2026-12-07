@@ -198,6 +198,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .price-note .pn-ok b { color: var(--o); }
 .pn-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--o); font: 800 16px/1 var(--f-display); font-stretch: 85%; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
 .pn-link .ic { width: 18px; height: 18px; }
+.pn-sup { font-size: 14px; line-height: 1.45; color: #D9DCE0; padding-bottom: 8px; }
 .price-note a:focus-visible { outline-color: #fff; box-shadow: 0 0 0 6px var(--ink2); }
 
 /* ---------- Sections ---------- */

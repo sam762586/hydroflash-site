@@ -74,6 +74,8 @@ export const entreprise = {
     notesPro: ['Inspection caméra au-delà de 30\u00a0ml\u00a0: sur devis.', 'Technicien supplémentaire\u00a0: facturé selon les mêmes modalités.'],
     tvaPro: 'Prix hors taxes. TVA en sus\u00a0: 20\u00a0%, ou 10\u00a0% pour le débouchage, le curage, le détartrage et l\u2019entretien des réseaux de locaux d\u2019habitation achevés depuis plus de deux ans (mention certifiée sur le devis ou la facture).',
     regleDemiHeure: 'Au-delà de la première heure incluse, toute demi-heure entamée est facturée 50\u00a0% du prix de la prestation.',
+    /** Même règle, en chiffre, pour la mention courte des suppléments (src/lib/prix.ts). À garder en phase. */
+    demiHeurePct: 50,
     /** DÉBOUCHAGE À L'HYDROCUREUR EN TROIS FORMULES : Essentiel, Confort, Sérénité (décision du 04/12/2026).
         Mêmes prix que le devis à trois formules du logiciel (version 3 des textes, 04/12/2026 ; textes : src/data/formules.ts).
         Le débouchage manuel reste hors formules (ligne de la grille ci-dessus).
@@ -119,6 +121,10 @@ export const entreprise = {
   /** Livrable de l'inspection caméra. Confirmé le 20/11/2026 : rapport PDF par e-mail,
       clé USB seulement sur demande (auparavant : photos remises sur clé USB). */
   passageCamera: { livrable: 'Un rapport complet de l\'inspection, photos à l\'appui, vous est transmis par e\u2011mail au format PDF\u00a0; une clé USB est disponible sur demande.' },
+  /** Détartrage « sur devis, après passage caméra » (grille) : ce passage caméra préalable est-il facturé ?
+      Non confirmé (audit du 07/12/2026). true = facturé au prix de l'inspection caméra de la grille ;
+      false = compris dans le devis de détartrage ; null = à confirmer (étiquette en préproduction, rien en production). */
+  cameraAvantDetartrageFacturee: null as boolean | null,
   /** Entretien récurrent. Confirmé le 20/11/2026 : passages à fréquence définie,
       calée sur l'activité réelle du client et non sur un calendrier théorique. */
   contratEntretien: 'Passages à fréquence définie, calée sur votre activité réelle',
