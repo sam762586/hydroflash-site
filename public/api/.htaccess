@@ -14,8 +14,9 @@
   Allow from all
 </IfModule>
 
-# 2. Reautoriser le script d'envoi et celui de l'accuse de reception des retractations (accuse.php), refuse par la regle generale de la racine.
-<FilesMatch "^(envoi|accuse)\.php$">
+# 2. Reautoriser le script d'envoi, celui de l'accuse de reception des retractations (accuse.php)
+#    et celui des demandes du site lues par le logiciel (demandes.php), refuses par la regle generale de la racine.
+<FilesMatch "^(envoi|accuse|demandes)\.php$">
   <IfModule mod_authz_core.c>
     Require all granted
   </IfModule>

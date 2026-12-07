@@ -2,6 +2,7 @@
 /* Politique de confidentialité (RGPD, art. 13). Décrit les traitements RÉELS, vérifiés dans le code le 07/12/2026 :
    - formulaire de demande (public/envoi-demande.php) : limitation des envois par empreinte HMAC (fenêtre de 10 min),
      copie de secours désactivée par défaut (secours_actif = false ; si activée : purge après secours_jours = 30) ;
+     file d'attente du logiciel de devis (file_logiciel = true) : hf-prive/file-logiciel, effacée au « Traité » ou après 30 jours ;
    - compteur de contacts (public/js/hf.js → public/mesure/enregistrer.php) : clics sur les liens tel: et affichages
      de /contact/merci/, totaux par page et par jour dans un fichier JSON mensuel hors de la racine web ;
      ni cookie, ni adresse IP, ni identifiant ;
@@ -99,7 +100,8 @@ const sommaire = [
               <p>La demande transite par le site puis arrive dans la messagerie professionnelle d'HYDROFLASH, tous deux hébergés par {hebergeur ?? <Tbc label="hébergeur à confirmer" />}. Si elle donne lieu à un devis, vos coordonnées sont reprises dans notre logiciel de devis (voir la section suivante).</p>
             </dd>
             <dt>Durée de conservation</dt><dd>{e.dureeConservationDemandes ?? <Tbc label="durée à définir par HYDROFLASH" />}</dd>
-            <dt>Photo jointe</dt><dd>La photo est convertie au format JPEG avant l'envoi&nbsp;: ses métadonnées (dont une éventuelle position GPS) sont supprimées. Elle est jointe à l'e-mail adressé à HYDROFLASH et n'est pas conservée sur le serveur du site.</dd>
+            <dt>Photo jointe</dt><dd>La photo est convertie au format JPEG avant l'envoi&nbsp;: ses métadonnées (dont une éventuelle position GPS) sont supprimées. Elle est jointe à l'e-mail adressé à HYDROFLASH et conservée avec la demande dans la liste des demandes à traiter (ci-dessous).</dd>
+            <dt>Demandes à traiter</dt><dd>Pour qu'aucune demande ne soit oubliée, chacune (avec sa photo éventuelle) est aussi conservée sur le serveur du site, hors de son espace public, et affichée dans notre logiciel de devis, sur les postes du bureau uniquement. Elle est effacée du serveur dès que nous l'avons traitée, et au plus tard au bout de 30&nbsp;jours.</dd>
             <dt>Copie de secours</dt><dd>Désactivée par défaut. Si elle est activée, pour qu'une demande ne soit pas perdue en cas de panne de la messagerie, une copie de la demande (sans la photo) est conservée sur le serveur, hors de l'espace public du site, puis supprimée automatiquement au bout de 30&nbsp;jours.</dd>
           </dl>
           <p>Aucune décision automatisée n'est prise à partir de ces données.</p>
