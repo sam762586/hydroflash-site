@@ -67,8 +67,10 @@ export const cgv = {
     { n: 6, titre: 'Droit de rétractation', blocs: [
       { p: '6.1 Pour un contrat signé à votre domicile ou conclu à distance, vous disposez de 14 jours à compter de sa conclusion pour vous rétracter, sans motif, au moyen du formulaire joint ou de toute déclaration dénuée d’ambiguïté (art. L221-18).' },
       { p: '6.2 Ce droit ne s’applique pas aux travaux d’entretien ou de réparation urgents que vous avez expressément demandés, dans la limite des travaux strictement nécessaires pour répondre à l’urgence (art. L221-28, 8°).' },
-      { p: '6.3 Si vous demandez expressément que les prestations commencent avant la fin du délai, vous payez la part déjà réalisée en cas de rétractation ; une fois la prestation entièrement réalisée, vous ne pouvez plus vous rétracter (art. L221-25 et L221-28, 1°).' },
-      { p: '6.4 Les professionnels employant cinq salariés au plus bénéficient de ces règles lorsque la prestation n’entre pas dans le champ de leur activité principale (art. L221-3).' },
+      { p: '6.3 Exécution avant la fin du délai. Une prestation ne commence avant la fin du délai de rétractation que si vous en faites la demande expresse, recueillie par écrit, sur papier ou à l’écran. Si vous vous rétractez ensuite, vous payez un montant proportionnel à ce qui a été réalisé jusqu’à la communication de votre décision (art. L221-25).' },
+      { p: '6.4 Prestation entièrement exécutée. Vous ne pouvez plus vous rétracter lorsque la prestation a été entièrement exécutée avant la fin du délai, si vous avez donné votre accord préalable exprès à cette exécution et renoncé expressément à votre droit de rétractation (art. L221-28, 1°).' },
+      { p: '6.5 Rétractation en ligne. Lorsque le devis a été signé en ligne, vous pouvez aussi vous rétracter en ligne, depuis la page de votre devis signé. Nous vous adressons sans délai, par e-mail, un accusé de réception indiquant le contenu de votre déclaration ainsi que sa date et son heure (art. L221-21).' },
+      { p: '6.6 Les professionnels employant cinq salariés au plus bénéficient de ces règles lorsque la prestation n’entre pas dans le champ de leur activité principale (art. L221-3).' },
     ] },
     { n: 7, titre: 'Garanties', blocs: [
       { p: '**7.1 Notre responsabilité.** Nous sommes responsables de la bonne exécution de nos prestations. Aucune disposition des présentes conditions ne limite votre droit à réparation en cas de manquement de notre part. Les garanties légales applicables aux pièces fournies restent dues.' },
@@ -122,6 +124,7 @@ export const formulaireRetractation = {
   savoir: [
     'Délai : 14 jours à compter de la signature du devis.',
     `Envoi par courrier (lettre recommandée conseillée) ou par e-mail à ${e.email}.`,
-    'Si vous avez demandé que ces prestations soient réalisées tout de suite, vous payez la part déjà réalisée au moment de votre rétractation.',
+    'Devis signé en ligne : vous pouvez aussi vous rétracter depuis la page de votre devis signé ; un accusé de réception vous est envoyé par e-mail.',
+    'Si vous avez demandé expressément que ces prestations soient réalisées tout de suite, vous payez la part déjà réalisée au moment de votre rétractation ; une fois la prestation entièrement réalisée, avec votre renonciation expresse, vous ne pouvez plus vous rétracter.',
   ],
 };
