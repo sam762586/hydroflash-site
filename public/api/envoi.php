@@ -74,25 +74,6 @@ function appelHttp(string $url, string $jeton): array {
     return [preg_match('#^HTTP/\S+\s+(\d{3})#', $http_response_header[0], $m) ? (int)$m[1] : 0, $r];
 }
 
-/** Adresses de la liste d'accès, lues dans la réponse de la base (tableau ou table d'adresses). null si format inconnu. */
-function adressesListe(string $corps): ?array {
-    $d = json_decode($corps, true);
-    $champ = is_array($d) ? ($d['fields']['emails'] ?? null) : null;
-    if (!is_array($champ)) return null;
-    $out = [];
-    if (isset($champ['arrayValue'])) {
-        foreach (($champ['arrayValue']['values'] ?? []) as $v) {
-            if (isset($v['stringValue'])) $out[] = strtolower(trim((string)$v['stringValue']));
-        }
-        return $out;
-    }
-    if (isset($champ['mapValue'])) {
-        foreach (($champ['mapValue']['fields'] ?? []) as $cle => $v) $out[] = strtolower(trim((string)$cle));
-        return $out;
-    }
-    return null;
-}
-
 /**
  * Le compte qui présente ce jeton est-il autorisé dans le logiciel ?
  * Renvoie [code, adresse] : 200 = oui ; 401 = jeton illisible ou périmé ; 403 = compte plus autorisé ; 503 = base injoignable.
@@ -109,16 +90,11 @@ function compteAutorise(string $jeton, array $cfg): array {
     /* La base vérifie elle-même la signature du jeton : elle refuse (401) un jeton falsifié ou périmé. */
     [$code, $corps] = appelHttp('https://firestore.googleapis.com/v1/projects/' . rawurlencode($projet)
         . '/databases/(default)/documents/acces/liste?mask.fieldPaths=emails', $jeton);
-    if ($code === 200) {
-        /* Contrôle supplémentaire, indépendant des règles de la base : l'adresse du compte doit figurer dans la liste.
-           (Sans lui, si la base laissait lire la liste à n'importe quel compte, une simple inscription suffirait.) */
-        $liste = adressesListe($corps);
-        if ($liste === null) {
-            error_log('HYDROFLASH envoi.php : format de la liste d\'accès non reconnu, contrôle d\'adresse non appliqué.');
-            return [200, $email];
-        }
-        return in_array($email, $liste, true) ? [200, $email] : [403, $email];
-    }
+    /* 200 = la base a laissé ce compte lire la liste d'accès. Ses règles (dépôt hydroflash-logiciel,
+       hfcloud/firestore.rules : « match /acces/liste { allow get: if autorise(); } ») ne l'ouvrent qu'aux comptes
+       à l'e-mail validé ET inscrits dans la liste, ou au compte propriétaire, qui n'a pas besoin d'y figurer.
+       Ne pas exiger ici que l'adresse soit dans la liste : le propriétaire serait refusé. */
+    if ($code === 200) return [200, $email];
     if ($code === 401) return [401, $email];
     if ($code === 403) return [403, $email];
     return [503, $email];
