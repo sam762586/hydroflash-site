@@ -65,7 +65,6 @@ function hf_config(): array
         'photo_qualite' => 82,
         'secours_actif' => false,
         'file_logiciel' => true,
-        'file_logiciel_dossier' => '',
         'secours_jours' => 30,
         'envoi' => 'mail',
         'mail_option_f' => true,
@@ -729,8 +728,8 @@ function hf_secours(array $cfg, ?string $fichier, array $d, bool $photo, ?bool $
  *  (le même dossier privé que celui des scripts api/, que lit api/demandes.php). */
 function hf_dossier_file(array $cfg): string
 {
-    $d = (string) ($cfg['file_logiciel_dossier'] ?? '');
-    return $d !== '' ? $d : dirname(__DIR__) . '/hf-prive/file-logiciel';
+    // Emplacement fixe : api/demandes.php (lu par le logiciel) cherche les demandes au même endroit.
+    return dirname(__DIR__) . '/hf-prive/file-logiciel';
 }
 
 /**
