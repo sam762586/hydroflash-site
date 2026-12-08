@@ -1,0 +1,22 @@
+---
+/** Pictogramme officiel (public/img/pictos/) écrit directement dans la page au lieu d'un <img> (audit A41, PERF-S-06) :
+ *  une requête de moins par pictogramme. Le dessin est repris tel quel du fichier ; seuls changent la taille affichée,
+ *  le titre (retiré : le pictogramme est décoratif, le libellé du lien suffit) et les attributs d'accessibilité.
+ *  Les identifiants internes (masques) des fichiers sont uniques : deux pictogrammes différents ne se gênent pas,
+ *  mais un même pictogramme ne doit pas être écrit deux fois dans une page. */
+import fs from 'node:fs';
+import path from 'node:path';
+
+interface Props { nom: string; taille: number; classe?: string }
+const { nom, taille, classe } = Astro.props;
+if (!/^[a-z0-9-]+$/.test(nom)) throw new Error(`Pictogramme au nom inattendu : ${nom}`);
+const brut = fs.readFileSync(path.join(process.cwd(), 'public/img/pictos', `${nom}.svg`), 'utf8');
+const svg = brut
+  .replace(/<\?xml[^>]*\?>\s*/, '')
+  .replace(/<title>[\s\S]*?<\/title>/, '')
+  .replace(/^<svg\b([^>]*)>/, (_, attrs: string) => {
+    const a = attrs.replace(/\s(?:width|height|role|aria-label|class)="[^"]*"/g, '');
+    return `<svg${a} width="${taille}" height="${taille}"${classe ? ` class="${classe}"` : ''} aria-hidden="true" focusable="false">`;
+  });
+---
+<Fragment set:html={svg} />

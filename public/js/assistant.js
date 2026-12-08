@@ -54,7 +54,12 @@
   lien.href = '/confidentialite/';
   mention.appendChild(lien);
   pan.appendChild(tete); pan.appendChild(fil); pan.appendChild(urg); pan.appendChild(form); pan.appendChild(mention);
-  d.body.appendChild(pan); d.body.appendChild(bulle);
+  /* Feuille de style chargée par le script (audit A41, PERF-S-08) : elle ne bloque plus l'affichage de la page.
+     La bulle n'apparaît qu'une fois sa feuille arrivée (pas de bouton sans mise en forme). */
+  var feuille = d.createElement('link');
+  feuille.rel = 'stylesheet'; feuille.href = '/css/assistant.css';
+  feuille.onload = function () { d.body.appendChild(pan); d.body.appendChild(bulle); };
+  d.head.appendChild(feuille);
 
   /* Affichage d'un message : texte brut, **gras** seulement */
   var afficher = function (role, texte) {

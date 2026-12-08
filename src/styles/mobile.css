@@ -116,7 +116,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .mm-urg:focus-visible { outline-color: #fff; }
 .mm-svc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0 18px; }
 .mm-svc a { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 10px; background: var(--ink3); border-radius: var(--radius); text-decoration: none; font-weight: 700; font-size: 16px; line-height: 1.15; }
-.mm-svc img { width: 30px; height: 30px; flex: none; }
+.mm-svc .mm-ic { width: 30px; height: 30px; flex: none; }
 .mm-big a { display: flex; justify-content: space-between; align-items: center; min-height: 60px; font: 900 34px/1 var(--f-display); font-stretch: 66%; text-transform: uppercase; text-decoration: none; border-bottom: 1px solid var(--line-k); }
 .mm-big .mm-arr { color: var(--o); font-size: 22px; }
 .mmenu-cta { margin-top: auto; display: grid; gap: 10px; padding-top: 18px; }

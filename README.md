@@ -46,6 +46,11 @@ npm run build:prod   # PRODUCTION : HF_ENV=production SITE_URL=https://… ; éc
 - Une seule source HTML par page ; éléments propres à un rendu : `.d-only` (ordinateur) / `.m-only` (smartphone).
 - Feuilles propres à une page : `src/styles/pages/<page>-ordinateur.css` et `-mobile.css`, importées avec `?url`
   et passées à `Base` via `feuilles={[FEUILLE_CONTENU, { ordi, mobile }]}`.
+- À la construction, `astro.config.mjs` (`regrouperFeuilles`) met bout à bout, dans le même ordre, les feuilles d'un même
+  rendu : chaque page publiée ne cite plus qu'une feuille ordinateur et une feuille smartphone (`/assets/rendu-*.css`).
+  Écrire les feuilles comme avant : le regroupement est automatique (il ne joue pas en `npm run dev`).
+- Pictogrammes du menu : écrits dans la page par `src/components/PictoInline.astro` (dessin repris tel quel du fichier
+  de `public/img/pictos/`), sans requête d'image. Police à chasse fixe : un seul fichier variable (400 à 600).
 - Titres : un seul `h1` par page, puis `h2` / `h3` sans saut de niveau.
 - Liens internes avec barre oblique finale (`/contact/`).
 

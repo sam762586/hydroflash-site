@@ -41,7 +41,7 @@
      Contraste « Next » obtenu par les axes de largeur (62–125 %) et de graisse d'Archivo. */
   --display: "Archivo Variable";
   --text: "Archivo Variable";
-  --m: "JetBrains Mono";
+  --m: "JetBrains Mono Variable";
   --f-display: var(--display), "Archivo", "Arial Narrow", Arial, sans-serif;
   --f-text: var(--text), Arial, sans-serif;
   --f-mono: var(--m), ui-monospace, "SFMono-Regular", Menlo, monospace;
