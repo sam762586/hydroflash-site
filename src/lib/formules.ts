@@ -41,6 +41,9 @@ export type PrixFormules = {
   /** Sérénité, chaque prestation commandée seule au prix de la grille (curage compté 1 h, le minimum). */
   separement: Total;
   economie: number;
+  /** Confort, débouchage + passage caméra sans rapport commandé seul ; null si ce prix n'est pas donné pour la zone. */
+  separementConfort: Total | null;
+  economieConfort: number;
   /** Option « trappe de visite » d'Essentiel et de Confort (offerte dans Sérénité si nécessaire). */
   trappe: Total | null;
   /** Débouchage manuel, hors formules (rappel du prix de la grille). */
@@ -60,14 +63,19 @@ export function prixFormules(zone: Zone): PrixFormules | null {
   const lDeb = { ht: deb, taux: taux.debouchage };
   const serenite = totaux([lDeb, { ht: f.curageForfait[zone], taux: taux.curage }, { ht: f.inspectionRapport[zone], taux: taux.camera }]);
   const separement = totaux([lDeb, { ht: curSeul, taux: taux.curage }, { ht: inspSeule, taux: taux.camera }]);
+  const camSeule = f.controleCameraSeul[zone];
+  const separementConfort = camSeule === null ? null : totaux([lDeb, { ht: camSeule, taux: taux.camera }]);
+  const confort = totaux([lDeb, { ht: f.controleCamera[zone], taux: taux.camera }]);
   const prixTrappe = trappe ? trappe[zone] : null;
   const prixManuel = manuel ? manuel[zone] : null;
   return {
     essentiel: totaux([lDeb]),
-    confort: totaux([lDeb, { ht: f.controleCamera[zone], taux: taux.camera }]),
+    confort,
     serenite,
     separement,
     economie: r2(separement.ttc - serenite.ttc),
+    separementConfort,
+    economieConfort: separementConfort ? Math.max(0, r2(separementConfort.ttc - confort.ttc)) : 0,
     /* La trappe suit le taux de TVA des travaux (celui du débouchage), comme dans le logiciel. */
     trappe: prixTrappe === null ? null : totaux([{ ht: prixTrappe, taux: taux.debouchage }]),
     manuel: prixManuel === null || !manuel ? null : totaux([{ ht: prixManuel, taux: tauxParticulier(manuel) }]),

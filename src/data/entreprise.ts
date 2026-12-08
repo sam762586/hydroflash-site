@@ -85,6 +85,10 @@ export const entreprise = {
     formules: {
       /** Confort : contrôle caméra du tronçon débouché, jusqu'à 30 m, sans rapport écrit (TVA 20 %). */
       controleCamera: { a: 50, b: 50 },
+      /** Confort : prix du passage caméra sans rapport commandé seul, pour le prix « séparément » et l'économie de la carte Confort.
+          Zone A : 180 € TTC, soit 150 € HT à 20 % (décision du 08/12/2026). Zone B : pas de prix donné → null, pas d'économie affichée.
+          Hors grille (la ligne « caméra sans rapport » a été retirée le 24/11/2026) : ne sert qu'à la comparaison. Même valeur dans le logiciel (sepCtrlA). */
+      controleCameraSeul: { a: 150, b: null } as { a: number | null; b: number | null },
       /** Sérénité : curage haute pression du collecteur, en forfait, sans compter les mètres (TVA 10 %). */
       curageForfait: { a: 135, b: 165 },
       /** Sérénité : inspection caméra du collecteur avec rapport PDF, pendant la même intervention (TVA 20 %). */

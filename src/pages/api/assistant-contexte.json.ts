@@ -26,7 +26,8 @@ const prestations = t.prestations.map((p) => {
 
 const zoneDesFormules = (z: 'a' | 'b') => {
   const p = prixFormules(z);
-  return p ? { essentiel_TTC: p.essentiel.ttc, confort_TTC: p.confort.ttc, serenite_TTC: p.serenite.ttc } : null;
+  return p ? { essentiel_TTC: p.essentiel.ttc, confort_TTC: p.confort.ttc, serenite_TTC: p.serenite.ttc,
+    ...(p.separementConfort ? { confort_separement_TTC: p.separementConfort.ttc, confort_economie_TTC: p.economieConfort } : {}) } : null;
 };
 
 /** Code postal → zone (A, B, ou AB si les communes du même code postal sont dans des zones différentes). */

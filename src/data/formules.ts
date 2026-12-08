@@ -76,6 +76,8 @@ export const textesFormules = {
   surPlaceCourt: 'À distance ou sur place',
   /** Sens du prix « Séparément » de la Sérénité. */
   separement: 'total des prix de notre grille pour chaque prestation commandée seule (curage compté au minimum de la grille, 1 h) ; garantie non comptée.',
+  /** Sens du prix « Séparément » de Confort (passage caméra sans rapport commandé seul, hors grille). */
+  separementConfort: 'débouchage et passage caméra sans rapport commandés chacun seul',
   /** Prix fermes : la règle de la demi-heure supplémentaire ne s'applique pas à une formule. */
   fermes: 'Prix fermes pour les prestations décrites, identiques à toute heure pour les particuliers. Toute prestation supplémentaire fait l’objet d’un nouveau devis.',
 };
