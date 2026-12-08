@@ -28,9 +28,15 @@ const PROJET_LOGICIEL = 'hydroflash-devis';
 /* Transition close le 08/12/2026 (audit, action A01) : tous les postes envoient la preuve de connexion depuis la v87.
    La clé commune ne permet plus aucun envoi, même quand la base ne répond pas. */
 const CLE_SEULE_JUSQUAU = '2026-12-07';
-/* Envois par heure : au total, et par compte. */
+/* Envois par heure : au total, et par compte.
+   Valeurs par défaut, réglables dans config-mail.php (« max_heure », « max_heure_compte ») quand l'équipe grandit
+   (audit A21 : 20/h par compte bloque dès environ 5 techniciens). La configuration ne peut jamais dépasser le plafond
+   de sécurité ci-dessous, qui borne les dégâts d'un compte volé. Avant de monter les valeurs, vérifier la limite
+   d'envoi de la boîte OVH utilisée (elle s'applique quoi qu'il arrive). */
 const MAX_HEURE_TOTAL  = 60;
 const MAX_HEURE_COMPTE = 20;
+const PLAFOND_HEURE_TOTAL  = 200;
+const PLAFOND_HEURE_COMPTE = 100;
 
 function repond(int $code, array $data): never {
     http_response_code($code);
@@ -152,8 +158,8 @@ if ($jeton !== '') {
 }
 
 /* ---- Garde-fou : nombre d'envois par heure, au total et par compte (compté avant l'envoi, sous verrou) ---- */
-$maxTotal  = min(MAX_HEURE_TOTAL,  max(1, (int)($cfg['max_heure'] ?? MAX_HEURE_TOTAL)));
-$maxCompte = min(MAX_HEURE_COMPTE, max(1, (int)($cfg['max_heure_compte'] ?? MAX_HEURE_COMPTE)));
+$maxTotal  = min(PLAFOND_HEURE_TOTAL,  max(1, (int)($cfg['max_heure'] ?? MAX_HEURE_TOTAL)));
+$maxCompte = min(PLAFOND_HEURE_COMPTE, max(1, (int)($cfg['max_heure_compte'] ?? MAX_HEURE_COMPTE)), $maxTotal);
 if (!hf_quota($prive, 'envoi-compte-' . substr(sha1($expediteur), 0, 16), $maxCompte)
     || !hf_quota($prive, 'envoi-total', $maxTotal)) {
     repond(429, ['ok' => false, 'erreur' => 'Trop d’envois cette heure-ci. Réessaie plus tard.']);

@@ -1,5 +1,5 @@
 ---
-/* PLOMBIERS ET CHAUFFAGISTES — « quand il faut un camion, on prend le relais ».
+/* PLOMBIERS ET CHAUFFAGISTES — « quand il faut un hydrocureur, on prend le relais ».
  * Prestations lues dans src/data/entreprise.ts ; aucun prix affiché (tarifs pros sur devis). Les conditions réservées aux partenaires
  * (entreprise.conditionsPartenaires) ne sont affichées que lorsqu'elles sont arrêtées par les associés :
  * en attendant, <Tbc /> en préproduction, rien en production. */
@@ -54,8 +54,8 @@ const faq = [
     ariane={[{ label: 'Professionnels et syndics', href: '/professionnels/' }, { label: 'Plombiers et chauffagistes' }]}
     surtitre="Plombiers · Chauffagistes · Artisans du bâtiment"
     titre="Plombiers et chauffagistes"
-    titreFin="Quand il faut un camion, on prend le relais."
-    intro={`Bouchon hors de portée du furet, colonne entartrée, réseau à pomper ou à inspecter&nbsp;: HYDROFLASH intervient avec son camion hydrocureur, <strong>${dispo}</strong>. Le rapport caméra est remis en PDF.`}
+    titreFin="Quand il faut un hydrocureur, on prend le relais."
+    intro={`Bouchon hors de portée du furet, colonne entartrée, réseau à pomper ou à inspecter&nbsp;: HYDROFLASH intervient avec son hydrocureur haute pression, <strong>${dispo}</strong>. Le rapport caméra est remis en PDF.`}
     picto="technicien"
   />
 
@@ -63,7 +63,7 @@ const faq = [
     <div class="wrap">
       <div class="c-head">
         <div><p class="sec-label">Ce que nous prenons en charge</p><h2 class="h2" id="t-relais">Le réseau, <em>avec le bon matériel.</em></h2></div>
-        <p class="lead">Les interventions qui demandent un camion hydrocureur, du pompage ou un passage caméra. Tarifs sur devis&nbsp;: <a href="#devis">présentez-nous votre chantier</a>.</p>
+        <p class="lead">Les interventions qui demandent un hydrocureur, du pompage ou un passage caméra. Tarifs sur devis&nbsp;: <a href="#devis">présentez-nous votre chantier</a>.</p>
       </div>
       <ul class="pv-grid reveal">
         {lignes.map((l) => (
@@ -93,5 +93,5 @@ const faq = [
 
   <Faq items={faq} intro={'Plombiers et chauffagistes : ce qu’il faut savoir avant de nous appeler en renfort.'} />
 
-  <ContactCta label="Renfort" titreD={'Un chantier où il faut un camion ?'} titreDem="On prend le relais." titreM="Appelez HYDROFLASH." prestation="Bouchon" />
+  <ContactCta label="Renfort" titreD={'Un chantier où il faut un hydrocureur ?'} titreDem="On prend le relais." titreM="Appelez HYDROFLASH." prestation="Bouchon" />
 </Base>

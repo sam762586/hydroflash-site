@@ -65,7 +65,7 @@ Un débouchage mécanique convient à un bouchon localisé, proche d'un point d'
 
 Chaque débouchage est différent. Le coût dépend surtout de l'emplacement du bouchon, de l'accès à la canalisation (regard, trappe de visite, colonne), de la nature de l'obstruction et du matériel nécessaire pour la traiter.
 
-Nos prix sont publiés dans la [grille tarifaire](/tarifs/) : un forfait pour le débouchage manuel, et le débouchage à l'hydrocureur en [trois formules](#formules), selon ce que vous voulez vérifier après le passage du camion.
+Nos prix sont publiés dans la [grille tarifaire](/tarifs/) : un forfait pour le débouchage manuel, et le débouchage à l'hydrocureur en [trois formules](#formules), selon ce que vous voulez vérifier après le débouchage.
 
 ## Le débouchage, *pour qui ?*
 
