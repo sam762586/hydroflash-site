@@ -3,6 +3,7 @@ import { entreprise as e } from '../../data/entreprise';
 import { communes } from '../../data/communes';
 import { formules, textesFormules } from '../../data/formules';
 import { prixFormules, garantieSerenite } from '../../lib/formules';
+import { assistantActif } from '../../data/assistant';
 import { tauxParticulier, ttc, regleTva, supplements } from '../../lib/prix';
 
 /** DONNÉES DE L'ASSISTANT DU SITE (public/api/assistant.php).
@@ -34,6 +35,8 @@ for (const c of communes) zonesCp[c.cp] = zonesCp[c.cp] && zonesCp[c.cp] !== c.z
 
 export const GET: APIRoute = () => {
   const data = {
+    // Lu par api/assistant.php : false = assistant suspendu (src/data/assistant.ts).
+    assistantActif,
     entreprise: { nom: 'HYDROFLASH', telephone: e.telephone.affiche, zone: e.zone.libelle, delai: e.delaiIntervention },
     zones: t.zones,
     zonesParCodePostal: zonesCp,

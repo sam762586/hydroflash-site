@@ -17,6 +17,7 @@ import MobileBar from '../components/MobileBar.astro';
 import JsonLd from '../components/JsonLd.astro';
 import { PROD, SITE_URL } from '../lib/env';
 import { entreprise as e } from '../data/entreprise';
+import { assistantActif } from '../data/assistant';
 
 interface Props {
   titre: string; description: string; classeBody?: string;
@@ -65,7 +66,7 @@ const robots = !PROD ? 'noindex, nofollow'
     {f.mobile && <link rel="stylesheet" href={f.mobile} media="(max-width: 700px)">}
   </>)}
   {jsonld && <JsonLd data={jsonld} />}
-  <link rel="stylesheet" href="/css/assistant.css">
+  {assistantActif && <link rel="stylesheet" href="/css/assistant.css">}
 </head>
 <body class={classeBody} data-tel={e.telephone.lien} data-num={e.telephone.affiche}>
   <a class="sr" href="#contenu">Aller au contenu</a>
@@ -78,7 +79,8 @@ const robots = !PROD ? 'noindex, nofollow'
   <Footer />
   <MobileBar variante={barre} />
   <script is:inline src="/js/hf.js" defer></script>
-  {/* Assistant de prise de demande (agent 1) : public/js/assistant.js → public/api/assistant.php */}
-  <script is:inline src="/js/assistant.js" defer></script>
+  {/* Assistant de prise de demande (agent 1) : public/js/assistant.js → public/api/assistant.php.
+      Chargé seulement si l'interrupteur src/data/assistant.ts est à true. */}
+  {assistantActif && <script is:inline src="/js/assistant.js" defer></script>}
 </body>
 </html>
