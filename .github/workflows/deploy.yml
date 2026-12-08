@@ -49,21 +49,27 @@ jobs:
       # CETTE ÉTAPE RESTE APRÈS LA MISE EN LIGNE PUBLIQUE, ainsi que la ligne
       # « put » de l'étape d'envoi : sans elles, le relevé renverrait une erreur.
       #
-      # La ligne vient de préférence du secret GitHub HTPASSWD_LIGNE (Settings > Secrets and variables >
-      # Actions), à créer avec :  htpasswd -nbB hydroflash "<nouveau mot de passe>"
-      # Le dépôt étant public, l'empreinte écrite ci-dessous en secours est visible de tous : elle ne livre pas
-      # le mot de passe, mais permet de tenter de le deviner hors ligne. Une fois le secret créé (avec un
-      # NOUVEAU mot de passe), supprimer la ligne de secours.
+      # Le mot de passe vient d'un secret GitHub (Settings > Secrets and variables > Actions), au choix :
+      #   - MOT_DE_PASSE_PREPRODUCTION : le mot de passe lui-même (le plus simple) ; son empreinte est calculée ici ;
+      #   - HTPASSWD_LIGNE : une ligne toute prête, créée avec  htpasswd -nbB hydroflash "<mot de passe>".
+      # L'ancienne empreinte de secours écrite dans ce fichier (dépôt public) a été retirée le 08/12/2026
+      # (audit, action A04) : sans l'un de ces deux secrets, la mise en ligne s'arrête ici, rien n'est envoyé.
       - name: Mot de passe (site en préparation + relevé des contacts)
         env:
           HTPASSWD_LIGNE: ${{ secrets.HTPASSWD_LIGNE }}
+          MOT_DE_PASSE_PREPRODUCTION: ${{ secrets.MOT_DE_PASSE_PREPRODUCTION }}
         run: |
-          if [ -n "$HTPASSWD_LIGNE" ]; then
+          if [ -n "$MOT_DE_PASSE_PREPRODUCTION" ]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq apache2-utils > /dev/null
+            # -i : le mot de passe est lu sur l'entrée standard, jamais écrit dans la ligne de commande.
+            printf '%s\n' "$MOT_DE_PASSE_PREPRODUCTION" | htpasswd -niBC 12 hydroflash | sed '/^$/d' > .htpasswd-hydroflash
+          elif [ -n "$HTPASSWD_LIGNE" ]; then
             printf '%s\n' "$HTPASSWD_LIGNE" > .htpasswd-hydroflash
           else
-            echo "::warning::Secret HTPASSWD_LIGNE absent : empreinte de secours du dépôt utilisée."
-            echo 'hydroflash:$2y$12$KNCcghV4Z2n6nACo2hrE6ejqnceKBMzoABY8QpNbByfy771Hu5lau' > .htpasswd-hydroflash
+            echo "::error::Aucun mot de passe : créer le secret MOT_DE_PASSE_PREPRODUCTION (Settings > Secrets and variables > Actions), puis relancer la mise en ligne."
+            exit 1
           fi
+          grep -q '^hydroflash:\$2[aby]\$' .htpasswd-hydroflash || { echo "::error::Ligne de mot de passe invalide (attendu : hydroflash:\$2y\$...)."; exit 1; }
 
       # Tant que la société n'a pas de SIRET, le site entier est privé : accès par
       # mot de passe (identifiant « hydroflash ») et invisible des moteurs de
@@ -140,22 +146,20 @@ jobs:
           LFTP_PASSWORD: ${{ secrets.OVH_FTP_PASSWORD }}
           # Empreinte du serveur SFTP d'OVH (secret SFTP_KNOWN_HOSTS, obtenu sur un poste de confiance avec
           #   ssh-keyscan ftp.cluster129.hosting.ovh.net
-          # ). Avec elle, l'envoi refuse un serveur qui se ferait passer pour OVH ; sans elle, la clé du serveur
-          # est acceptée les yeux fermés (ancien comportement), avec un avertissement dans le journal.
+          # ). Avec elle, l'envoi refuse un serveur qui se ferait passer pour OVH. Depuis le 08/12/2026 (audit, A04),
+          # elle est OBLIGATOIRE : sans elle, rien n'est envoyé (le mot de passe SFTP ne part jamais vers un serveur inconnu).
           SFTP_KNOWN_HOSTS: ${{ secrets.SFTP_KNOWN_HOSTS }}
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq lftp
-          if [ -n "$SFTP_KNOWN_HOSTS" ]; then
-            mkdir -p ~/.ssh && chmod 700 ~/.ssh
-            printf '%s\n' "$SFTP_KNOWN_HOSTS" > ~/.ssh/known_hosts && chmod 600 ~/.ssh/known_hosts
-            CONFIRMER=no
-          else
-            echo "::warning::Secret SFTP_KNOWN_HOSTS absent : la clé du serveur SFTP n'est pas vérifiée."
-            CONFIRMER=yes
+          if [ -z "$SFTP_KNOWN_HOSTS" ]; then
+            echo "::error::Secret SFTP_KNOWN_HOSTS absent : créer ce secret avec le résultat de « ssh-keyscan ftp.cluster129.hosting.ovh.net », puis relancer la mise en ligne."
+            exit 1
           fi
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SFTP_KNOWN_HOSTS" > ~/.ssh/known_hosts && chmod 600 ~/.ssh/known_hosts
           lftp -c "
-            set sftp:auto-confirm $CONFIRMER;
+            set sftp:auto-confirm no;
             set net:max-retries 3;
             set net:timeout 30;
             open --user uzdjkzv --env-password sftp://ftp.cluster129.hosting.ovh.net;

@@ -194,7 +194,7 @@ function hf_succes(string $redirection): never
 }
 
 /** $message : chaîne FIXE (HTML autorisé, jamais de donnée saisie). */
-function hf_echec(int $statut, string $message, array $cfg = [], string $retour = '/contact/'): never
+function hf_echec(int $statut, string $message, array $cfg = [], string $retour = '/contact/', string $titre = 'Votre demande n\'a pas été envoyée'): never
 {
     $num = $cfg['telephone_affiche'] ?? '07 62 88 28 39';
     $lien = $cfg['telephone_lien'] ?? 'tel:+33762882839';
@@ -211,9 +211,9 @@ function hf_echec(int $statut, string $message, array $cfg = [], string $retour 
     header('Content-Type: text/html; charset=utf-8');
     $h = static fn (string $t): string => htmlspecialchars($t, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     echo '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-        . '<meta name="robots" content="noindex"><title>Demande non envoyée | HYDROFLASH</title>'
+        . '<meta name="robots" content="noindex"><title>' . $h($titre) . ' | HYDROFLASH</title>'
         . '<link rel="stylesheet" href="/css/demande-erreur.css">'
-        . '</head><body><main><h1>Votre demande n\'a pas été envoyée</h1><p>' . $message . '</p>'
+        . '</head><body><main><h1>' . $h($titre) . '</h1><p>' . $message . '</p>'
         . '<p><a class="btn" href="' . $h($lien) . '">Appeler le ' . $h($num) . '</a></p>'
         . '<p><a href="' . $h($retour) . '">Revenir au formulaire</a></p></main></body></html>';
     exit;
@@ -823,8 +823,10 @@ try {
     if ($t0 === '' && hf_veut_json()) {
         throw new HfErreur(400, $recharger);
     }
-    if (!hf_limiter($cfg, hf_ip($cfg), $t0 === '' ? 2 : 1)
-        || !hf_limiter($cfg, '*tous-les-visiteurs*', 1, max(1, (int) $cfg['limite_globale']))) {
+    // Plafond par visiteur : compté dès la réception (il ne gêne que l'adresse qui multiplie les envois).
+    // Le plafond global, lui, n'est compté qu'APRÈS validation (plus bas) : de fausses demandes ne peuvent plus
+    // bloquer le formulaire pour tout le monde (audit, action A09).
+    if (!hf_limiter($cfg, hf_ip($cfg), $t0 === '' ? 2 : 1)) {
         throw new HfErreur(429, 'Plusieurs demandes ont déjà été envoyées en quelques minutes. Pour une urgence, appelez-nous directement au <a href="'
             . htmlspecialchars($cfg['telephone_lien']) . '">' . htmlspecialchars($cfg['telephone_affiche']) . '</a>.');
     }
@@ -848,6 +850,17 @@ try {
 
     $copie = hf_secours($cfg, null, $demande, $photo !== null, null);
     hf_file_logiciel($cfg, $demande, $photo);
+
+    // Plafond global (tous visiteurs), compté sur les seules demandes valides. Au-delà, la demande n'est PAS perdue :
+    // elle est déjà dans la file du logiciel (et la copie de secours si elle est activée) ; seul l'e-mail est retenu,
+    // et la personne voit le numéro à appeler.
+    if (!hf_limiter($cfg, '*tous-les-visiteurs*', 1, max(1, (int) $cfg['limite_globale']))) {
+        error_log('[hydroflash] plafond global atteint : demande enregistrée dans la file, e-mail non envoyé');
+        hf_secours($cfg, $copie, $demande, $photo !== null, false);
+        hf_echec(202, 'Votre demande est bien enregistrée, mais sa transmission à notre équipe peut prendre du retard. '
+            . 'Pour une urgence, appelez-nous directement au <a href="' . htmlspecialchars($cfg['telephone_lien']) . '">'
+            . htmlspecialchars($cfg['telephone_affiche']) . '</a>.', $cfg, '/contact/', 'Votre demande est enregistrée');
+    }
     try {
         hf_envoyer($cfg, $sujet, $entetes, $corps);
     } catch (Throwable $e) {

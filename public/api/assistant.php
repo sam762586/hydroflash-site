@@ -24,6 +24,10 @@ $prive = hf_dossier($cfg);
 $origine = hf_cors((array)$cfg['origines']);
 if ($origine === '' || !in_array($origine, (array)$cfg['origines'], true)) hf_repond(403, ['ok' => false, 'erreur' => 'Origine non autorisée.']);
 if (empty($cfg['assistant_actif'])) hf_repond(503, ['ok' => false, 'erreur' => 'Assistant indisponible.']);
+/* Interrupteur du site (src/data/assistant.ts, recopié dans assistant-contexte.json à la construction).
+   Absent ou différent de true = assistant suspendu : on s'arrête AVANT tout appel à l'IA et sans rien conserver. */
+$ctxInter = is_file(__DIR__ . '/assistant-contexte.json') ? json_decode((string)file_get_contents(__DIR__ . '/assistant-contexte.json'), true) : null;
+if (!is_array($ctxInter) || ($ctxInter['assistantActif'] ?? false) !== true) hf_repond(503, ['ok' => false, 'erreur' => 'Assistant indisponible.']);
 
 /* ---- Quotas (comptés avant l'appel, sous verrou) ---- */
 $ip = hf_ip_empreinte($cfg);

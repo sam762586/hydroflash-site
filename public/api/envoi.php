@@ -25,7 +25,9 @@ const PROJET_LOGICIEL = 'hydroflash-devis';
 /* Avant cette date, les postes pas encore mis à jour (qui n'envoient que l'ancienne clé commune) restent acceptés.
    Ensuite, la clé seule ne suffit plus. La configuration peut avancer cette date, jamais la repousser
    (la clé figure dans le code du logiciel : elle ne doit plus suffire à envoyer après la transition). */
-const CLE_SEULE_JUSQUAU = '2026-12-15';
+/* Transition close le 08/12/2026 (audit, action A01) : tous les postes envoient la preuve de connexion depuis la v87.
+   La clé commune ne permet plus aucun envoi, même quand la base ne répond pas. */
+const CLE_SEULE_JUSQUAU = '2026-12-07';
 /* Envois par heure : au total, et par compte. */
 const MAX_HEURE_TOTAL  = 60;
 const MAX_HEURE_COMPTE = 20;
