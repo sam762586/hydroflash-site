@@ -111,6 +111,13 @@ s'arrête avant tout envoi et le site en ligne reste inchangé :
 
 L'assistant du site s'allume ou s'éteint dans `src/data/assistant.ts` (suspendu depuis le 08/12/2026, audit A05).
 
+### Relais d'e-mails du logiciel : plafond d'envois (`public/api/envoi.php`)
+
+Par défaut : 60 e-mails par heure au total et 20 par compte. Quand l'équipe grandit, monter ces valeurs dans
+`config-mail.php` (hors du site) : `'max_heure' => 150, 'max_heure_compte' => 50`. Le code refuse tout réglage
+au-delà de 200 par heure au total et 100 par compte (plafond de sécurité en cas de compte volé). Avant de monter,
+vérifier la limite d'envoi de la boîte OVH utilisée : elle s'applique en plus.
+
 ## Contrôles qualité (18/11/2026, préproduction)
 
 | Contrôle | Outil | Résultat |

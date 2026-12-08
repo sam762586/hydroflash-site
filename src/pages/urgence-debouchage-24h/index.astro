@@ -28,7 +28,7 @@ const devis = aff(e.devisAvantIntervention);
 const factu = aff(e.principeFacturation);
 const delai = aff(e.delaiIntervention);
 const FORMATS = ['avif', 'webp'] as const;
-/* Débouchage à l'hydrocureur en trois formules (décision du 04/12/2026) : section 03, après le calculateur. */
+/* Débouchage à l'hydrocureur en trois formules (décision du 04/12/2026) : section 04, après le calculateur. */
 const avecFormules = prixFormules('a') !== null;
 /** Numéro de section affiché : décalé d'un rang quand la section des formules est présente. */
 const num = (n: number) => String(n + (avecFormules ? 1 : 0)).padStart(2, '0');
@@ -101,17 +101,11 @@ const description = `WC qui déborde, canalisation bouchée ? Intervention ${e.d
     <p class="stamp u-stamp m-only">Véhicule HYDROFLASH — visuel du marquage à venir · Fond&nbsp;: photo libre de droits</p>
   </section>
 
-  <!-- 2. VOTRE PRIX MAINTENANT : calculateur (particuliers : même prix à toute heure) -->
-  <CalculateurPrix id="calc-urg" numero="02" titre="Votre prix," titreFin="maintenant." rappelHref="#rappel" rappelData fond="clair" />
-
-  <!-- 3. LES TROIS FORMULES DU DÉBOUCHAGE À L'HYDROCUREUR (à choisir avant l'arrivée du technicien) -->
-  <Formules id="fm-urg" numero="03" />
-
-  <!-- EN ATTENDANT LE TECHNICIEN -->
+  <!-- 2. EN ATTENDANT LE TECHNICIEN : gestes de sécurité, juste après l'appel (audit A20) -->
   <section class="sec u-wait" aria-labelledby="t-wait">
     <div class="wrap u-wait-grid">
       <div class="u-wait-aside">
-        <p class="sec-label"><span class="sl-n">{num(3)} — </span>En attendant</p>
+        <p class="sec-label"><span class="sl-n">02 — </span>En attendant</p>
         <h2 class="h2" id="t-wait">En attendant <em>le technicien</em></h2>
         <p class="u-note">Conseils de sécurité · informations générales</p>
       </div>
@@ -124,6 +118,12 @@ const description = `WC qui déborde, canalisation bouchée ? Intervention ${e.d
       </ol>
     </div>
   </section>
+
+  <!-- 3. VOTRE PRIX MAINTENANT : calculateur (particuliers : même prix à toute heure) -->
+  <CalculateurPrix id="calc-urg" numero="03" titre="Votre prix," titreFin="maintenant." rappelHref="#rappel" rappelData fond="clair" />
+
+  <!-- 4. LES TROIS FORMULES DU DÉBOUCHAGE À L'HYDROCUREUR (à choisir avant l'arrivée du technicien) -->
+  <Formules id="fm-urg" numero="04" />
 
   <!-- CE QUI SE PASSE QUAND VOUS APPELEZ -->
   <section class="sec on-dark u-flow proc-sec" aria-labelledby="t-flow">

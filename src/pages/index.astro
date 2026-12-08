@@ -29,6 +29,16 @@ const nb = (t: string) => t.replace(/(\d) ([hj])/g, '$1 $2'); // « 24 h/24 » 
 const aff = (v: unknown) => (v === false ? null : v != null ? 'ok' : PROD ? null : 'tbc');
 const devis = aff(e.devisAvantIntervention);
 const factu = aff(e.principeFacturation);
+/* « Nos engagements » : chaque carte s'affiche dès que SA donnée est confirmée dans entreprise.ts (audit, WEB-03).
+   En préproduction, une carte non confirmée reste visible avec l'étiquette « à confirmer » ; en production, elle disparaît. */
+const materiel = e.materiel ? [e.materiel.hautePression, e.materiel.pompage, e.materiel.camera].filter(Boolean).join(', ') : '';
+const engagements = [
+  { picto: 'materiel', etat: materiel ? 'ok' : PROD ? null : 'tbc', etiquette: 'Matériel', titre: 'Matériel professionnel',
+    desc: materiel || 'Haute pression, pompage', tbcDesc: 'équipements à confirmer' },
+  { picto: 'devis', etat: devis, etiquette: 'Devis', titre: 'Devis clair', desc: 'Prix présenté avant intervention' },
+  { picto: 'technicien', etat: aff(e.fondateurs.equipe.some((m) => m.role === 'terrain') || null), etiquette: 'Équipe',
+    titre: 'Technicien spécialisé', desc: 'Assainissement et réseaux' },
+].filter((g) => g.etat);
 const FORMATS = ['avif', 'webp'] as const;
 const avis = !PROD; // aucun avis réel connecté : section masquée en production (numérotation ajustée)
 const trouvaillesVisibles = trouvailles.length >= TROUVAILLES_MIN || !PROD;
@@ -98,11 +108,11 @@ const altVehicule = `Véhicule d'intervention HYDROFLASH : pick-up orange à cab
       <h2 class="sr" id="t-reass">Nos engagements</h2>
       <ul class="reass-card">
         <li class="reass-item"><picture><source media="(max-width: 700px)" srcset="/img/pictos/permanence-24h-sur-orange.svg"><img class="picto" src="/img/pictos/permanence-24h-noir.svg" alt="" width="48" height="48"></picture><span class="mono r-idx r-idx--plain">R—01 · Permanence</span><h3>Disponible {nb(e.disponibilite.libelle)}</h3><p><span class="r-desc">Jour et nuit, urgence ou rendez-vous</span> <span class="r-tag r-ok">Devis gratuit</span></p></li>
-        {!PROD && <>
-          <li class="reass-item"><picture><source media="(max-width: 700px)" srcset="/img/pictos/materiel-sur-orange.svg"><img class="picto" src="/img/pictos/materiel-noir.svg" alt="" width="48" height="48"></picture><span class="mono r-idx"><span class="r-n">R—02 · </span><Tbc /></span><h3>Matériel professionnel</h3><p><span class="r-desc">Haute pression, pompage <Tbc label="équipements à confirmer" /></span></p></li>
-          <li class="reass-item"><picture><source media="(max-width: 700px)" srcset="/img/pictos/devis-sur-orange.svg"><img class="picto" src="/img/pictos/devis-noir.svg" alt="" width="48" height="48"></picture><span class="mono r-idx"><span class="r-n">R—03 · </span><Tbc /></span><h3>Devis clair</h3><p><span class="r-desc">Prix présenté avant intervention</span></p></li>
-          <li class="reass-item"><picture><source media="(max-width: 700px)" srcset="/img/pictos/technicien-sur-orange.svg"><img class="picto" src="/img/pictos/technicien-noir.svg" alt="" width="48" height="48"></picture><span class="mono r-idx"><span class="r-n">R—04 · </span><Tbc /></span><h3>Technicien spécialisé</h3><p><span class="r-desc">Assainissement et réseaux</span></p></li>
-        </>}
+        {engagements.map((g, k) => (
+          <li class="reass-item"><picture><source media="(max-width: 700px)" srcset={`/img/pictos/${g.picto}-sur-orange.svg`}><img class="picto" src={`/img/pictos/${g.picto}-noir.svg`} alt="" width="48" height="48"></picture>{g.etat === 'ok'
+            ? <span class="mono r-idx r-idx--plain">R—0{k + 2} · {g.etiquette}</span>
+            : <span class="mono r-idx"><span class="r-n">R—0{k + 2} · </span><Tbc /></span>}<h3>{g.titre}</h3><p><span class="r-desc">{g.desc}{g.etat === 'tbc' && g.tbcDesc && <> <Tbc label={g.tbcDesc} /></>}</span></p></li>
+        ))}
       </ul>
       <div class="price-note">
         <p class="pn-q"><span class="mono">Transparence</span><strong>Comment est établi le prix&nbsp;?</strong></p>
