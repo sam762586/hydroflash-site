@@ -1,4 +1,5 @@
 // @ts-check
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -48,6 +49,66 @@ const entitesVisibles = {
   },
 };
 
+/**
+ * Une seule feuille par rendu (audit A41, PERF-S-04). Chaque page reçoit le rendu ordinateur (≥ 701 px) et le
+ * rendu smartphone (≤ 700 px) en plusieurs feuilles : celle du rendu, puis celles de la page (contenu, blocs…).
+ * Après la construction, les feuilles d'un même média sont mises bout à bout, dans le même ordre, en un fichier
+ * au nom haché : la cascade est identique, mais il n'y a plus que deux feuilles à télécharger au lieu de quatre à huit.
+ */
+const regrouperFeuilles = {
+  name: 'hydroflash-une-feuille-par-rendu',
+  hooks: {
+    'astro:build:done': ({ dir, logger }) => {
+      const racine = fileURLToPath(dir);
+      const lien = /<link rel="?stylesheet"? href="?(\/assets\/[^"\s>]+\.css)"? media="?\((min-width: 701px|max-width: 700px)\)"?>/g;
+      const sources = new Set(), crees = new Map();
+      let pages = 0;
+      const regrouper = (fichiers, media) => {
+        const contenu = fichiers.map((f) => fs.readFileSync(path.join(racine, f), 'utf8').trim()).join('\n');
+        const empreinte = crypto.createHash('sha256').update(contenu).digest('base64url').slice(0, 10);
+        const nom = `/assets/rendu-${media.startsWith('min') ? 'ordinateur' : 'mobile'}.${empreinte}.css`;
+        if (!crees.has(nom)) { fs.writeFileSync(path.join(racine, nom), contenu); crees.set(nom, fichiers); }
+        return nom;
+      };
+      const parcourir = (d) => {
+        for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+          const p = path.join(d, e.name);
+          if (e.isDirectory()) { parcourir(p); continue; }
+          if (!e.name.endsWith('.html')) continue;
+          const html = fs.readFileSync(p, 'utf8');
+          const parMedia = {};
+          for (const m of html.matchAll(lien)) (parMedia[m[2]] ||= []).push(m[1]);
+          if (!Object.values(parMedia).some((l) => l.length > 1)) continue;
+          const nouveau = Object.fromEntries(Object.entries(parMedia).map(([media, l]) => [media, l.length > 1 ? regrouper(l, media) : l[0]]));
+          const vu = new Set();
+          const sortie = html.replace(lien, (tout, href, media) => {
+            if (parMedia[media].length < 2) return tout;
+            sources.add(href);
+            if (vu.has(media)) return '';
+            vu.add(media);
+            return `<link rel="stylesheet" href="${nouveau[media]}" media="(${media})">`;
+          });
+          fs.writeFileSync(p, sortie); pages++;
+        }
+      };
+      parcourir(racine);
+      // Feuilles d'origine que plus aucune page ne cite : retirées du dossier publié.
+      const restantes = new Set();
+      const relire = (d) => {
+        for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+          const p = path.join(d, e.name);
+          if (e.isDirectory()) relire(p);
+          else if (e.name.endsWith('.html')) for (const m of fs.readFileSync(p, 'utf8').matchAll(/href="?(\/assets\/[^"\s>]+\.css)/g)) restantes.add(m[1]);
+        }
+      };
+      relire(racine);
+      let retirees = 0;
+      for (const f of sources) if (!restantes.has(f)) { fs.rmSync(path.join(racine, f), { force: true }); retirees++; }
+      logger.info(`${pages} pages : ${crees.size} feuilles regroupées par rendu, ${retirees} feuilles d'origine retirées.`);
+    },
+  },
+};
+
 // Domaine confirmé : hydroflash.fr (version canonique sans www ; www → redirection 301 dans .htaccess).
 const SITE = process.env.SITE_URL || 'https://hydroflash.fr';
 
@@ -60,6 +121,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   server: { host: '127.0.0.1', port: 4321 },
   integrations: [
+    regrouperFeuilles,
     entitesVisibles,
     sitemap({
       // Hors sitemap : remerciement, 404, et pages de communes non indexées (src/data/communes.ts, `indexee: false`).

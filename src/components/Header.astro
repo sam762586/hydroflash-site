@@ -3,6 +3,7 @@ import { entreprise as e } from '../data/entreprise';
 import { services } from '../data/services';
 import { nav } from '../data/navigation';
 import { conseilsPublies } from '../lib/conseils';
+import PictoInline from './PictoInline.astro';
 const avecConseils = (await conseilsPublies()).length > 0;
 const principal = nav.principal.filter((l) => l.href !== '/conseils/' || avecConseils);
 const path = Astro.url.pathname;
@@ -43,11 +44,11 @@ const tel = e.telephone;
     <button class="icon-btn close" type="button" data-close aria-label="Fermer le menu"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
   </div>
   <nav class="mm-nav" aria-label="Navigation (menu)">
-    <a class="mm-urg" href={nav.urgence.href}><img class="mm-urg-ic" src="/img/pictos/permanence-24h-sur-orange.svg" alt="" width="34" height="34"><span class="pulse" aria-hidden="true"></span>Urgence 24&nbsp;h/24<span class="mm-arr" aria-hidden="true">→</span></a>
+    <a class="mm-urg" href={nav.urgence.href}><PictoInline nom="permanence-24h-sur-orange" taille={34} classe="mm-urg-ic" /><span class="pulse" aria-hidden="true"></span>Urgence 24&nbsp;h/24<span class="mm-arr" aria-hidden="true">→</span></a>
     <a class="mm-svc-h d-only" href="/services/">Services <span class="mono">{String(services.length).padStart(2, '0')}</span></a>
     <ul class="mm-svc">
-      {services.map((s) => <li><a href={s.url}><img src={`/img/pictos/${s.picto}-blanc.svg`} alt="" width="30" height="30" />{s.court}</a></li>)}
-      <li class="m-only"><a href="/services/"><img src="/img/pictos/devis-blanc.svg" alt="" width="30" height="30">Toutes les prestations</a></li>
+      {services.map((s) => <li><a href={s.url}><PictoInline nom={`${s.picto}-blanc`} taille={30} classe="mm-ic" />{s.court}</a></li>)}
+      <li class="m-only"><a href="/services/"><PictoInline nom="devis-blanc" taille={30} classe="mm-ic" />Toutes les prestations</a></li>
     </ul>
     <ul class="mm-big">
       {principal.filter((l) => l.href !== '/services/').map((l) => <li><a href={l.href}>{l.label} <span class="mm-arr" aria-hidden="true">→</span></a></li>)}

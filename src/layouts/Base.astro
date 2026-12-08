@@ -4,9 +4,9 @@
 // Police principale : sous-ensemble latin d'Archivo fabriqué pour le site (déclaré dans socle.css).
 // Préchargée : évite le décalage de mise en page à son arrivée (CLS).
 import policeArchivo from '../assets/polices/archivo-variable-latin.woff2?url';
-import '@fontsource/jetbrains-mono/400.css';
-import '@fontsource/jetbrains-mono/500.css';
-import '@fontsource/jetbrains-mono/600.css';
+// Police à chasse fixe (petites étiquettes, ordinateur) : un seul fichier variable pour les graisses 400, 500 et 600
+// au lieu de trois fichiers (audit A41, PERF-S-05).
+import '@fontsource-variable/jetbrains-mono/wght.css';
 import '../styles/socle.css';
 import cssOrdi from '../styles/ordinateur.css?url';
 import cssMobile from '../styles/mobile.css?url';
@@ -66,7 +66,6 @@ const robots = !PROD ? 'noindex, nofollow'
     {f.mobile && <link rel="stylesheet" href={f.mobile} media="(max-width: 700px)">}
   </>)}
   {jsonld && <JsonLd data={jsonld} />}
-  {assistantActif && <link rel="stylesheet" href="/css/assistant.css">}
 </head>
 <body class={classeBody} data-tel={e.telephone.lien} data-num={e.telephone.affiche}>
   <a class="sr" href="#contenu">Aller au contenu</a>
@@ -80,7 +79,7 @@ const robots = !PROD ? 'noindex, nofollow'
   <MobileBar variante={barre} />
   <script is:inline src="/js/hf.js" defer></script>
   {/* Assistant de prise de demande (agent 1) : public/js/assistant.js → public/api/assistant.php.
-      Chargé seulement si l'interrupteur src/data/assistant.ts est à true. */}
+      Chargé seulement si l'interrupteur src/data/assistant.ts est à true ; le script charge lui-même sa feuille de style. */}
   {assistantActif && <script is:inline src="/js/assistant.js" defer></script>}
 </body>
 </html>
