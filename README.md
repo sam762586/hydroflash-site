@@ -96,6 +96,21 @@ accord du client pour l'hébergement (service payant), accès au domaine `hydrof
    (même nom, même numéro 07 62 88 28 39) dès qu'elle existe.
 7. Délivrabilité conseillée : boîte e-mail au nom du domaine + enregistrements SPF, DKIM et DMARC, envoi en SMTP.
 
+### Mise en ligne automatique (GitHub Actions → OVH)
+
+Chaque fusion sur `main` (pull request obligatoire depuis le 08/12/2026) lance `.github/workflows/deploy.yml`.
+Secrets GitHub **obligatoires** (Settings → Secrets and variables → Actions) ; s'il en manque un, la mise en ligne
+s'arrête avant tout envoi et le site en ligne reste inchangé :
+
+| Secret | Contenu |
+|---|---|
+| `OVH_FTP_PASSWORD` | mot de passe SFTP de l'hébergement |
+| `MOT_DE_PASSE_PREPRODUCTION` | mot de passe du site en préparation et du relevé des contacts (ou `HTPASSWD_LIGNE`, ligne `htpasswd -nbB` toute prête) |
+| `SFTP_KNOWN_HOSTS` | résultat de `ssh-keyscan ftp.cluster129.hosting.ovh.net`, obtenu sur un poste de confiance |
+| `ANTHROPIC_API_KEY` | facultatif : clé des agents IA (`config-ia.php`) |
+
+L'assistant du site s'allume ou s'éteint dans `src/data/assistant.ts` (suspendu depuis le 08/12/2026, audit A05).
+
 ## Contrôles qualité (18/11/2026, préproduction)
 
 | Contrôle | Outil | Résultat |
