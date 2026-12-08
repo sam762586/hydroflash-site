@@ -1,0 +1,56 @@
+# Contrôles automatiques de chaque pull request (audit du 08/12/2026, action A13).
+#
+# Aucun secret, aucune mise en ligne : on construit le site comme le fera la mise en ligne,
+# et on vérifie la syntaxe de tous les scripts PHP. Une PR qui casse la construction ou un
+# script PHP apparaît en rouge avant la fusion.
+name: Contrôles du site
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: controles-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  controles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Dépendances (versions du fichier de verrouillage)
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Construction (préproduction, comme la mise en ligne actuelle)
+        run: npm run build
+
+      - name: Syntaxe des scripts PHP
+        run: |
+          set -eu
+          n=0
+          while IFS= read -r -d '' f; do php -l "$f" > /dev/null || { echo "::error file=$f::erreur de syntaxe PHP"; exit 1; }; n=$((n+1)); done \
+            < <(find public server -name '*.php' -print0)
+          echo "$n scripts PHP vérifiés"
+
+      # Indicatif tant que les informations légales manquent (audit A11) : la liste des blocages de la
+      # mise en ligne en production s'affiche dans le journal, sans rendre la PR rouge.
+      - name: Vérification production (indicative)
+        continue-on-error: true
+        run: |
+          HF_ENV=production npx astro build > /dev/null
+          node scripts/verifier-production.mjs
