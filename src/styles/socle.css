@@ -33,6 +33,8 @@
   --line: #DADDE2;
   --line-d: rgba(255, 255, 255, .13);
   --line-k: #2A2E35;     /* filet sur noir (A) */
+  --champ-bord: #7D838C;   /* contour des champs sur clair (3,4:1 sur --mist, WCAG 1.4.11 : 3:1 minimum) */
+  --champ-bord-d: #737983; /* contour des champs sur sombre (3,8:1 sur --ink3) */
 
   /* Typographie unifiée : Archivo (police de marque) partout.
      --display : police d'affichage (titres) — à remplacer ici pour tester une autre famille.

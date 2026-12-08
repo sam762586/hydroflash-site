@@ -352,7 +352,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .fld { display: grid; gap: 5px; }
 .fld > span { font-weight: 700; font-size: 16px; color: #E6E8EB; }
 .fld > span i { font-style: normal; color: var(--grey-d); font-weight: 500; }
-.fld input, .fld select, .fld textarea { width: 100%; min-height: 50px; padding: 0 14px; background: var(--ink3); color: #fff; border: 2px solid #3A3F47; border-radius: var(--radius); font-size: 16px; }
+.fld input, .fld select, .fld textarea { width: 100%; min-height: 50px; padding: 0 14px; background: var(--ink3); color: #fff; border: 2px solid var(--champ-bord-d); border-radius: var(--radius); font-size: 16px; }
 .fld textarea { min-height: 88px; padding: 12px 14px; resize: vertical; }
 .fld select { appearance: none; padding-right: 36px; background-image: linear-gradient(45deg, transparent 50%, var(--o) 50%), linear-gradient(135deg, var(--o) 50%, transparent 50%); background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px; background-repeat: no-repeat; }
 .fld input:focus, .fld select:focus, .fld textarea:focus { outline: none; border-color: var(--o); box-shadow: 0 0 0 3px var(--o-a35); }

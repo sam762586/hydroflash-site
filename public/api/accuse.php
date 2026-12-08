@@ -29,7 +29,7 @@ const MAX_ACCUSES_LIEN  = 3;       // et pour un même devis
 function repond(int $code, array $data): never {
     http_response_code($code);
     header('Content-Type: application/json; charset=utf-8');
-    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    echo json_encode($data + ['version' => HF_API_VERSION], JSON_UNESCAPED_UNICODE);
     exit;
 }
 

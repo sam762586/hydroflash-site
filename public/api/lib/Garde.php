@@ -13,6 +13,10 @@ declare(strict_types=1);
 
 const HF_JOURNAL_JOURS = 30;
 
+/** Version du contrat d'API site ↔ logiciel (docs/API.md). Ajoutée à chaque réponse JSON (champ « version »).
+    À augmenter à chaque changement incompatible (champ retiré ou renommé, sens modifié) ; un champ ajouté n'y oblige pas. */
+const HF_API_VERSION = 1;
+
 /** Dossier privé (créé en 0700). Par défaut : <dossier personnel>/hf-prive, à côté de config-mail.php. */
 function hf_dossier(array $cfg): string {
     $d = (string)($cfg['dossier_prive'] ?? (dirname(__DIR__, 3) . '/hf-prive'));

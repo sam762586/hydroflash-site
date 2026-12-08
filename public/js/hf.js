@@ -129,24 +129,42 @@
 
   /* ---------- Formulaires de demande (rappel, devis) ----------
      Envoi au script serveur (attribut action). En préproduction (data-preprod), l'envoi est simulé. */
-  d.querySelectorAll('form[data-demande]').forEach(function (form) {
+  d.querySelectorAll('form[data-demande]').forEach(function (form, rang) {
     var out = form.querySelector('[data-form-msg]');
     var t0 = form.querySelector('input[name="t0"]');
     if (t0) t0.value = String(Date.now());
     var say = function (cls, html) { if (!out) return; out.className = 'form-msg ' + cls; out.innerHTML = html; out.focus && out.focus(); };
+    /* Accessibilité des erreurs (audit A36) : le message est relié aux champs en erreur (aria-describedby), annoncé
+       comme une alerte, et l'erreur d'un champ disparaît dès qu'il est corrigé. */
+    if (out && !out.id) out.id = (form.id || 'demande-' + rang) + '-msg';
+    var tel = form.querySelector('input[name="tel"]'), nm = form.querySelector('input[name="nom"]'), cp = form.querySelector('input[name="cp"]');
+    var valide = function (x) {
+      var v = x.value.trim();
+      if (x === nm) return !!v;
+      if (x === tel) return /^(?:(?:\+|00)33\s?|0)[1-9](?:[\s.-]?\d{2}){4}$/.test(v);
+      if (x === cp) return !v || /^\d{5}$/.test(v);
+      return true;
+    };
+    var marquer = function (x, ko) {
+      var desc = (x.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (t) { return t && t !== (out && out.id); });
+      if (ko) { x.setAttribute('aria-invalid', 'true'); if (out) desc.push(out.id); } else x.removeAttribute('aria-invalid');
+      if (desc.length) x.setAttribute('aria-describedby', desc.join(' ')); else x.removeAttribute('aria-describedby');
+    };
+    [nm, tel, cp].forEach(function (x) {
+      if (x) x.addEventListener('input', function () { if (x.getAttribute('aria-invalid') === 'true' && valide(x)) marquer(x, false); });
+    });
     form.addEventListener('submit', function (e) {
-      var tel = form.querySelector('input[name="tel"]'), nm = form.querySelector('input[name="nom"]');
-      var bad = [];
-      if (nm && !nm.value.trim()) bad.push(nm);
-      if (tel && !/^(?:(?:\+|00)33\s?|0)[1-9](?:[\s.-]?\d{2}){4}$/.test(tel.value.trim())) bad.push(tel);
-      form.querySelectorAll('[aria-invalid]').forEach(function (x) { x.removeAttribute('aria-invalid'); });
+      var bad = [nm, tel, cp].filter(function (x) { return x && !valide(x); });
+      [nm, tel, cp].forEach(function (x) { if (x) marquer(x, bad.indexOf(x) >= 0); });
       if (bad.length) {
         e.preventDefault();
-        bad.forEach(function (x) { x.setAttribute('aria-invalid', 'true'); });
-        say('is-err', 'Merci d\'indiquer ' + (bad.length > 1 ? 'votre nom et un numéro de téléphone valide' : (bad[0] === nm ? 'votre nom' : 'un numéro de téléphone valide (ex. 06 12 34 56 78)')) + '.');
+        var quoi = bad.map(function (x) { return x === nm ? 'votre nom' : x === tel ? 'un numéro de téléphone valide (ex. 06 12 34 56 78)' : 'un code postal à 5 chiffres (ou laissez-le vide)'; });
+        if (out) out.setAttribute('role', 'alert');
+        say('is-err', 'Merci d\'indiquer ' + (quoi.length > 1 ? quoi.slice(0, -1).join(', ') + ' et ' + quoi[quoi.length - 1] : quoi[0]) + '.');
         bad[0].focus();
         return;
       }
+      if (out) out.setAttribute('role', 'status');
       if (form.hasAttribute('data-preprod')) {
         e.preventDefault();
         say('is-ok', 'Préproduction&nbsp;: l\'envoi est désactivé. Sur le site en ligne, votre demande est transmise et nous vous rappelons immédiatement.');

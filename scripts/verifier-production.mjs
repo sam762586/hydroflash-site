@@ -119,6 +119,8 @@ const optionsType = new Set();
 const liensCasses = new Map();
 let preprod = false;
 const communesNoindex = [];
+/** Texte du <main> des pages de communes indexées, pour la mesure de similarité (audit A35). */
+const textesCommunes = new Map();
 
 function cibleExiste(url) {
   let p;
@@ -150,6 +152,10 @@ for (const f of pages) {
   if (/noindex/i.test(robotsMeta) && /nofollow/i.test(robotsMeta) && /^\/zones-intervention\/[a-z-]+-\d{5}\/$/.test(page)) {
     erreurs.push(`(d) ${page} : page de commune en « nofollow » (attendu : « noindex, follow » ou indexée)`);
   }
+  if (indexable && /^\/zones-intervention\/[a-z-]+-\d{5}\/$/.test(page)) {
+    const main = html.match(/<main[^>]*>([\s\S]*)<\/main>/i)?.[1] ?? html;
+    textesCommunes.set(page, decoder(main.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')));
+  }
   if (indexable) {
     if (t[0]) titres.set(t[0], [...(titres.get(t[0]) ?? []), page]);
     if (d[0]) descriptions.set(d[0], [...(descriptions.get(d[0]) ?? []), page]);
@@ -161,6 +167,18 @@ for (const f of pages) {
   }
   for (const s of html.matchAll(/<select\b[^>]*\sname\s*=\s*["']?type\b[^>]*>([\s\S]*?)<\/select>/gi)) {
     for (const o of s[1].matchAll(/<option\b([^>]*)>([\s\S]*?)<\/option>/gi)) optionsType.add(decoder(attr(o[0], 'value') ?? o[2]));
+  }
+}
+/* Similarité des pages de communes indexées (audit A35) : part de suites de 5 mots communes (Jaccard).
+   Objectif < 0,4 ; au-delà de 0,6, Google risque de les traiter en pages satellites. Indicatif : le texte propre
+   à chaque ville (faits locaux sourcés, vraies interventions) ne peut venir que de HYDROFLASH. */
+{
+  const suites = (t) => { const w = t.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []; const s = new Set(); for (let i = 0; i + 5 <= w.length; i++) s.add(w.slice(i, i + 5).join(' ')); return s; };
+  const l = [...textesCommunes].map(([p, t]) => [p, suites(t)]);
+  for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) {
+    const [a, A] = l[i], [b, B] = l[j]; let n = 0; for (const x of A) if (B.has(x)) n++;
+    const jac = n / (A.size + B.size - n || 1);
+    if (jac >= 0.4) avertissements.push(`pages de communes indexées trop proches (similarité ${jac.toFixed(2).replace('.', ',')}, objectif < 0,4) : ${a} et ${b}`);
   }
 }
 for (const [t, p] of titres) if (p.length > 1) erreurs.push(`(d) Titre identique sur ${p.length} pages (${p.join(', ')}) : « ${t} »`);
