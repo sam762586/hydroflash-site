@@ -47,6 +47,9 @@ jobs:
             < <(find public server -name '*.php' -print0)
           echo "$n scripts PHP vérifiés"
 
+      - name: Contrat d'API site ↔ logiciel (docs/API.md)
+        run: python3 scripts/test-contrat-api.py
+
       # Indicatif tant que les informations légales manquent (audit A11) : la liste des blocages de la
       # mise en ligne en production s'affiche dans le journal, sans rendre la PR rouge.
       - name: Vérification production (indicative)

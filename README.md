@@ -49,6 +49,12 @@ npm run build:prod   # PRODUCTION : HF_ENV=production SITE_URL=https://… ; éc
 - Titres : un seul `h1` par page, puis `h2` / `h3` sans saut de niveau.
 - Liens internes avec barre oblique finale (`/contact/`).
 
+## Scripts appelés par le logiciel (contrat d'API)
+
+`public/api/envoi.php`, `demandes.php`, `ia.php` et `accuse.php` sont appelés par le logiciel de devis. Ce qu'ils
+reçoivent et renvoient est décrit dans `docs/API.md` (chaque réponse porte `version`) ; `python3 scripts/test-contrat-api.py`
+le vérifie, aussi à chaque pull request.
+
 ## URL (décision D1 : prestations à la racine)
 
 `/` · `/urgence-debouchage-24h/` · `/services/` · `/debouchage-canalisation/` · `/curage-canalisation/` ·
@@ -59,8 +65,8 @@ npm run build:prod   # PRODUCTION : HF_ENV=production SITE_URL=https://… ; éc
 ## Pages de communes : indexation
 
 Les pages `/zones-intervention/<commune>-<cp>/` partagent l'essentiel de leur texte. Pour éviter qu'elles soient
-traitées comme des pages satellites, seules dix communes sont indexées (`indexee: true` dans `src/data/communes.ts` :
-Rouen, Le Havre, Évreux, Dieppe, Vernon, Elbeuf, Sotteville-lès-Rouen, Le Grand-Quevilly, Louviers, Fécamp).
+traitées comme des pages satellites, seules trois communes sont indexées (`indexee: true` dans `src/data/communes.ts` :
+Rouen, Le Havre et Évreux, audit du 08/12/2026, action A35).
 Les autres restent en ligne et liées depuis les pages département, en `noindex, follow`, hors sitemap et sans ville
 dans `areaServed`. Pour en réindexer une : lui donner un contenu propre (photos réelles sur place, particularités
 vérifiées du réseau…), passer `indexee` à `true`, relancer `npm run build:prod`, puis demander l'indexation dans
