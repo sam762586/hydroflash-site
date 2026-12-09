@@ -22,7 +22,10 @@ def decide(decision, raison):
 # --- Commandes shell -------------------------------------------------------------------------------
 REFUS_BASH = [
     (r"\bfirebase\b[^|;&]*\bdeploy\b", "mise en ligne Firebase (hébergement ou règles) : réservée à Samuel"),
+    (r"\$\{?\w+\}?\s+deploy\b|\bdeploy\b[^|;&]*--only\s+(hosting|firestore)", "mise en ligne Firebase (forme indirecte)"),
     (r"\bgh\s+workflow\s+run\b|/actions/workflows/[^ ]*/dispatches", "lancement manuel d'un workflow de mise en ligne"),
+    (r"\bgh\s+api\b(?=[^|;&]*(-X\s*|--method\s+)(PUT|DELETE))(?=[^|;&]*/contents/)", "écriture directe d'un fichier sur GitHub (contourne les PR)"),
+    (r"(^|[\s/'\"=<>])(\.env(\.[\w-]+)?|config-(mail|ia)\.php|[\w.-]+\.pem|id_[a-z0-9]+)(\s|$|['\"])", "lecture ou écriture d'un fichier de secrets"),
     (r"\bgit\s+push\b[^|;&]*(\s|:|\+)(main|master)\b", "push sur main = mise en ligne"),
     (r"\bgit\s+push\b[^|;&]*(--force\b|-f\b|--mirror\b|--delete\b)", "push forcé, miroir ou suppression de branche distante"),
     (r"\b(lftp|sftp|scp|rsync)\b[^|;&]*(ovh|hydroflash\.fr)", "envoi direct vers le serveur de production"),
@@ -62,18 +65,38 @@ def scan_commit():
             continue
         if not ligne.startswith("+") or ligne.startswith("+++"):
             continue
-        if fichier.startswith(".claude/hooks/"):
-            continue  # ce script contient les motifs eux-mêmes
+        if fichier in (".claude/hooks/garde.py", ".claude/hooks/cas_de_test.txt"):
+            continue  # ces fichiers contiennent les motifs eux-mêmes
         for motif, nom in SECRETS:
             if re.search(motif, ligne):
                 decide("deny", f"commit refusé : {nom} probable dans {fichier}. Retirez la valeur (jamais de secret dans Git).")
 
+GARDE = r"\.claude/(settings(\.local)?\.json|hooks/)"
+ECRITURE = r"sed\s+-i|\bcp\b|\bmv\b|\btee\b|>|\brm\b|\bchmod\b|\bln\b|\btruncate\b|\bpatch\b|\bperl\b|\bpython3?\s+-c|\bnode\s+-e"
+
+def sans_texte_cite(cmd):
+    """Pour git, grep, rg, echo : retire le texte entre guillemets (message de commit, motif cherché)."""
+    if re.match(r"\s*(git|grep|rg|echo|printf)\b", cmd):
+        return re.sub(r"'[^']*'|\"[^\"]*\"", "''", cmd)
+    return cmd
+
+def branche_courante():
+    try:
+        return subprocess.run(["git", "branch", "--show-current"], capture_output=True, text=True, timeout=10).stdout.strip()
+    except Exception:
+        return ""
+
 def bash(entree):
-    cmd = (entree.get("tool_input") or {}).get("command", "") or ""
+    cmd_brute = (entree.get("tool_input") or {}).get("command", "") or ""
+    cmd = sans_texte_cite(cmd_brute)
     for motif, raison in REFUS_BASH:
         if re.search(motif, cmd):
             decide("deny", raison)
-    if re.search(r"\bgit\s+commit\b", cmd):
+    if re.search(GARDE, cmd) and re.search(ECRITURE, cmd):
+        decide("deny", "modification des garde-fous par le shell : soumise à Samuel")
+    if re.search(r"\bgit\s+push\b", cmd) and branche_courante() in ("main", "master") and "claude/" not in cmd:
+        decide("deny", "push depuis la branche main = mise en ligne")
+    if re.search(r"\bgit\s+commit\b", cmd_brute):
         scan_commit()
     for motif, raison in CONFIRMER_BASH:
         if re.search(motif, cmd):
