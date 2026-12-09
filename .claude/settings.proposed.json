@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "_etat": "PROPOSITION INACTIVE. A activer seulement apres validation de Samuel : copier ce fichier en .claude/settings.json (voir docs/ai-team/SECURITE_EQUIPE.md).",
+  "permissions": {
+    "disableBypassPermissionsMode": "disable",
+    "deny": [
+      "Bash(firebase deploy:*)",
+      "Bash(npx firebase deploy:*)",
+      "Bash(gh workflow run:*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/config-mail.php)",
+      "Read(**/config-ia.php)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Edit(**/02_IDENTITE/logo-officiel/**)",
+      "Edit(**/public/img/logo/**)",
+      "Write(**/02_IDENTITE/logo-officiel/**)",
+      "Write(**/public/img/logo/**)"
+    ],
+    "ask": [
+      "Bash(gh pr merge:*)",
+      "Bash(git push:*)",
+      "Bash(gh pr create:*)",
+      "Bash(gh pr ready:*)",
+      "Edit(hfcloud/firestore.rules)",
+      "Edit(.github/workflows/**)",
+      "Write(.github/workflows/**)"
+    ],
+    "allow": [
+      "Bash(git status:*)",
+      "Bash(git log:*)",
+      "Bash(git diff:*)",
+      "Bash(git branch:*)",
+      "Bash(git show:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/garde.py\" bash",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/garde.py\" fichiers",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
