@@ -28,7 +28,7 @@ demandes du formulaire, agents IA ; `public/envoi-demande.php`). Détails : `REA
      autour (`delaiZoneA`), toujours formulé comme un objectif, jamais comme un constat ; ailleurs, estimé au téléphone.
    - **Passage caméra** (libellé du client ; « inspection caméra » en texte SEO) → prestation à part entière.
      Livrable confirmé (18/11) : **photos de l'inspection remises sur clé USB**.
-   - **E-mail (18/11/2026)** : **hydroflash@gmail.com** (lien `mailto:`).
+   - **E-mail** : **contact@hydroflash.fr** (lien `mailto:` ; adresse du site depuis le 19/11/2026, commit `be15e16` ; source : `src/data/entreprise.ts`).
    - **Domaine (18/11/2026)** : **hydroflash.fr** — URL canonique `https://hydroflash.fr` (www redirigé en 301).
      NON confirmé : remise d'un rapport / d'une vidéo, tarif → `[à confirmer]`.
    - **Zone d'intervention (18/11/2026)** : **Seine-Maritime (76) et Eure (27)**. À confirmer :
