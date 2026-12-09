@@ -5,7 +5,7 @@ name: Mise en ligne HYDROFLASH
 on:
   push:
     branches: [main]
-  workflow_dispatch:        # permet aussi un lancement manuel depuis GitHub
+  workflow_dispatch:        # lancement manuel depuis GitHub, branche main seulement (étape ci-dessous)
 
 # Le déploiement ne fait que lire le dépôt : on retire au jeton GitHub tout droit d'écriture.
 permissions:
@@ -19,6 +19,14 @@ jobs:
   construire-et-envoyer:
     runs-on: ubuntu-latest
     steps:
+      # Lancement à la main (Run workflow) : seulement depuis main (lot K1). Sans ce garde-fou, une branche non relue
+      # pouvait être mise en ligne en la choisissant dans le menu.
+      - name: Branche main seulement
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Mise en ligne refusée : elle ne part que de main (branche demandée : ${GITHUB_REF#refs/heads/})."
+          exit 1
+
       # Actions figées sur une version précise (empreinte du commit) : une étiquette « v4 » peut être déplacée
       # par un tiers qui prendrait la main sur le dépôt de l'action, l'empreinte ne peut pas l'être.
       - name: Récupérer le code
