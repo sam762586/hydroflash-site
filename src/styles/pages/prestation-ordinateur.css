@@ -109,3 +109,9 @@
   .pro-profils { grid-template-columns: minmax(0, 1fr); }
 }
 .pr-cibles-sec .h2 em { white-space: nowrap; }
+
+/* ——— Schéma numéroté en grand (débouchage, pompage) ——— */
+.pr-schema { margin-top: 64px; }
+.pr-reperes { display: flex; flex-wrap: wrap; gap: 10px 32px; margin: 0 0 12px; padding: 0; list-style: none; counter-reset: rep; font: 600 17px/1.35 var(--f-text); letter-spacing: 0; text-transform: none; color: var(--ink2); }
+.pr-reperes li { counter-increment: rep; display: flex; align-items: center; gap: 10px; }
+.pr-reperes li::before { content: counter(rep); flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--o); color: var(--ink2); font-weight: 800; font-size: 15px; }

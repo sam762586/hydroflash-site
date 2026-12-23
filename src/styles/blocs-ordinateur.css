@@ -14,7 +14,7 @@
 .calc-grille { margin-top: auto; padding-top: 10px; display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; font-weight: 700; font-size: 15.5px; color: var(--ink2); text-decoration: none; }
 .calc-grille .ic { width: 30px; height: 30px; padding: 7px; border-radius: 50%; background: var(--ink2); color: #fff; }
 .calc-grille:hover { color: var(--o-text); }
-.calc-note .tbc, .tv .tbc, .pv .tbc, .prose .tbc, .callout .tbc { white-space: normal; }
+.calc-note .tbc, .fm-pts .tbc, .tv .tbc, .pv .tbc, .prose .tbc, .callout .tbc { white-space: normal; }
 .calc-choix { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .calc-choix legend { width: 100%; padding: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--ink2); }
 .calc-choix label { position: relative; flex: 1 1 auto; cursor: pointer; }
@@ -84,7 +84,7 @@
 .fm-eco { padding: 7px 12px; border-radius: 999px; background: var(--o); color: var(--ink2); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .fm-acc { margin-top: -6px; font-size: 18px; line-height: 1.4; color: var(--grey); }
 .fm-prix { display: grid; gap: 6px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.fm-sep { font-size: 15px; color: var(--grey-d); }
+.fm-sep { font-size: 15px; color: var(--grey); }
 .fm-sep s { text-decoration-thickness: 2px; text-decoration-color: var(--o); }
 .fm-px { display: flex; align-items: baseline; gap: 10px; }
 .fm-px strong { font: 800 clamp(44px, 4.2vw, 62px)/.92 var(--f-display); font-stretch: 80%; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -98,7 +98,7 @@
 .fm-gar--oui strong { display: block; margin-bottom: 4px; font-size: 21px; font-weight: var(--w-heavy); font-stretch: var(--cond); line-height: 1.1; }
 .fm-mode { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--grey); }
 .fm-mode--dist::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--o); flex: none; }
-.fm--serenite .fm-acc, .fm--serenite .fm-zb, .fm--serenite .fm-mode { color: var(--grey-d); }
+.fm--serenite .fm-sep, .fm--serenite .fm-acc, .fm--serenite .fm-zb, .fm--serenite .fm-mode { color: var(--grey-d); }
 .fm--serenite .fm-prix { border-color: var(--line-d); }
 .fm--serenite .fm-px strong { color: var(--o); }
 
@@ -124,3 +124,17 @@
   .fm-grid, .fm-regle { grid-template-columns: minmax(0, 1fr); }
   .fm { padding: 28px 28px 24px; }
 }
+
+/* ——— Détails repliés (conditions de lecture, exemples) ——— */
+.repli { margin-top: 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.on-dark .repli { border-color: var(--line-d); }
+.repli > summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 52px; padding: 8px 0; cursor: pointer; list-style: none; font-weight: 700; font-size: 16px; }
+.repli > summary::-webkit-details-marker { display: none; }
+.repli .tog { position: relative; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--o); }
+.repli .tog::before, .repli .tog::after { content: ""; position: absolute; left: 50%; top: 50%; width: 13px; height: 2.5px; margin: -1.25px 0 0 -6.5px; background: var(--ink2); }
+.repli .tog::after { transform: rotate(90deg); }
+.repli[open] .tog::after { transform: none; }
+.repli > :not(summary) { margin: 6px 0 20px; }
+
+/* Quatre preuves (version publique) : une seule ligne pleine. */
+@media (min-width: 1101px) { .pv-grid:has(> li:nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

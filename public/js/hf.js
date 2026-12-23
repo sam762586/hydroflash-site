@@ -48,6 +48,13 @@
     if (small.matches) det.open = false;
     det.querySelector('summary').addEventListener('click', function (e) { if (!small.matches) e.preventDefault(); });
   });
+  /* Rangées à faire glisser (formules, sur téléphone) : atteignables et nommées au clavier, dans tous les navigateurs. */
+  d.querySelectorAll('[data-glisse]').forEach(function (r) {
+    var maj = function () {
+      if (r.scrollWidth > r.clientWidth + 1) r.setAttribute('tabindex', '0'); else r.removeAttribute('tabindex');
+    };
+    maj(); window.addEventListener('resize', maj);
+  });
   d.querySelectorAll('[data-more]').forEach(function (m) { if (!small.matches) m.open = true; });
   if (small.matches) d.querySelectorAll('[data-faq-fold] details[open]').forEach(function (x) { x.open = false; });
 

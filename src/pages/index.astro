@@ -7,7 +7,6 @@ import Base from '../layouts/Base.astro';
 import ContactCta from '../components/ContactCta.astro';
 import Tbc from '../components/Tbc.astro';
 import CalculateurPrix from '../components/CalculateurPrix.astro';
-import MentionPrix from '../components/MentionPrix.astro';
 import { mentionPrixCourte } from '../lib/prix';
 import Preuves from '../components/Preuves.astro';
 import Parcours3D from '../components/Parcours3D.astro';
@@ -28,7 +27,6 @@ const nb = (t: string) => t.replace(/(\d) ([hj])/g, '$1 $2'); // « 24 h/24 » 
 /** Affichage d'une donnée : 'ok' = confirmée · 'tbc' = non confirmée (étiquette en préproduction) · null = masquée */
 const aff = (v: unknown) => (v === false ? null : v != null ? 'ok' : PROD ? null : 'tbc');
 const devis = aff(e.devisAvantIntervention);
-const factu = aff(e.principeFacturation);
 /* « Nos engagements » : chaque carte s'affiche dès que SA donnée est confirmée dans entreprise.ts (audit, WEB-03).
    En préproduction, une carte non confirmée reste visible avec l'étiquette « à confirmer » ; en production, elle disparaît. */
 const materiel = e.materiel ? [e.materiel.hautePression, e.materiel.pompage, e.materiel.camera].filter(Boolean).join(', ') : '';
@@ -95,17 +93,6 @@ const nContact = num('contact');
             : <span class="mono r-idx"><span class="r-n">R—0{k + 2} · </span><Tbc /></span>}<h3>{g.titre}</h3><p><span class="r-desc">{g.desc}{g.etat === 'tbc' && g.tbcDesc && <> <Tbc label={g.tbcDesc} /></>}</span></p></li>
         ))}
       </ul>
-      <div class="price-note">
-        <p class="pn-q"><span class="mono">Transparence</span><strong>Comment est établi le prix&nbsp;?</strong></p>
-        <ul>
-          {devis && <li><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg><span>Devis présenté avant intervention{devis === 'tbc' && <> <Tbc /></>}</span></li>}
-          {factu && <li><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg><span>{factu === 'ok' ? e.principeFacturation : <>Principe de facturation <Tbc /></>}</span></li>}
-          <li class="pn-ok"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg><span><b>Particuliers&nbsp;: même prix jour et nuit</b>, week-end et jours fériés compris</span></li>
-          <li class="pn-ok"><svg class="ic" aria-hidden="true"><use href="#i-ar"/></svg><span><b>Objectif&nbsp;: sur place en {e.delaiZoneA} environ</b>, sur Rouen et 20&nbsp;km autour</span></li>
-        </ul>
-        <a class="pn-link" href="#prix">Calculer mon prix exact <svg class="ic" aria-hidden="true"><use href="#i-ar"/></svg></a>
-        <MentionPrix court classe="pn-sup" />
-      </div>
       {!PROD && <p class="reass-note mono d-only">24&nbsp;h/24, 7&nbsp;j/7 et grille tarifaire&nbsp;: confirmés par HYDROFLASH · autres engagements affichés après validation</p>}
     </div>
   </section>
@@ -228,6 +215,7 @@ const nContact = num('contact');
         <div class="veh-txt">
           <p class="mono">Notre véhicule d'intervention</p>
           <h3>Un véhicule et du matériel <em>professionnels.</em></h3>
+          <ul>{services.map((x) => <li><a href={x.url}>{x.court}</a></li>)}</ul>
         </div>
       </div>
 

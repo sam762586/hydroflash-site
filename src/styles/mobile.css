@@ -188,18 +188,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .r-idx { order: 3; margin-top: auto; }
 .reass-item p { order: 2; margin-top: auto; }
 .reass-item p:not(:has(.r-tag)) { display: none; }
-.price-note { display: grid; gap: 8px; background: var(--ink2); color: #fff; border-radius: var(--radius); padding: 16px 16px 6px; margin-top: 4px; }
-.pn-q .mono { display: none; }
-.pn-q strong { display: block; font: 900 21px/1 var(--f-display); font-stretch: 70%; text-transform: uppercase; }
-.price-note ul { display: flex; flex-direction: column; gap: 6px; font-size: 16px; color: #D9DCE0; }
-.price-note li { position: relative; padding-left: 18px; line-height: 1.4; }
-.price-note li::before { content: ""; position: absolute; left: 0; top: 8px; width: 7px; height: 7px; background: var(--o); transform: rotate(45deg); }
-.price-note li .ic { display: none; }
-.price-note .pn-ok b { color: var(--o); }
-.pn-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--o); font: 800 16px/1 var(--f-display); font-stretch: 85%; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
-.pn-link .ic { width: 18px; height: 18px; }
-.pn-sup { font-size: 14px; line-height: 1.45; color: #D9DCE0; padding-bottom: 8px; }
-.price-note a:focus-visible { outline-color: #fff; box-shadow: 0 0 0 6px var(--ink2); }
 
 /* ---------- Sections ---------- */
 .sec { padding: 44px 0; position: relative; }
@@ -424,3 +412,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
   .m-urg .m-urg-q { display: none; }
   .cp-form .btn { padding: 0 14px; }
 }
+
+/* Version publique : troisième et dernier engagement sur toute la largeur. */
+.reass-item:nth-child(3):last-child { grid-column: 1 / -1; border-right: 0; }

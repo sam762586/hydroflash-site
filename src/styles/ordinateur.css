@@ -211,16 +211,6 @@ main { position: relative; }
 .reass-item .r-tag { display: block; }
 .reass-item .r-ok { margin-top: 4px; color: var(--o-text); font-weight: 650; }
 .reass-item:only-child { grid-column: 1 / -1; } /* production : engagements non confirmés masqués */
-.price-note { margin-top: 16px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px 40px; padding: 18px 28px; border-radius: 22px; background: var(--mist); }
-.pn-q { display: flex; flex-direction: column; gap: 2px; }
-.pn-q .mono { font-size: 10.5px; color: var(--o-text); }
-.pn-q strong { font: 720 19px/1.2 var(--f-display); font-stretch: 92%; letter-spacing: -.01em; }
-.price-note ul { display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 15.5px; color: var(--ink2); }
-.price-note li { display: flex; align-items: center; gap: 8px; }
-.price-note li .ic { color: var(--o-text); }
-.price-note .pn-ok b { color: var(--o-text); }
-.pn-link { display: inline-flex; align-items: center; gap: 8px; font-weight: 650; font-size: 15.5px; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
-.pn-sup { grid-column: 1 / -1; margin-top: -6px; font-size: 13.5px; line-height: 1.45; color: var(--grey); }
 .reass-note { margin-top: 14px; display: flex; justify-content: flex-end; color: var(--grey); font-size: 11px; }
 
 /* ---------- Sections génériques ---------- */
@@ -523,7 +513,6 @@ main { position: relative; }
   .zone-txt { padding-bottom: 20px; }
   .zmap { padding: 0 40px 60px; }
   .zmap-crop { max-width: 620px; }
-  .price-note { grid-template-columns: 1fr; gap: 12px; }
 }
 @media (max-width: 900px) {
   body { font-size: 17px; padding-bottom: 84px; }
@@ -546,8 +535,6 @@ main { position: relative; }
   .truck .ill-tag { left: 8%; bottom: -34px; }
   .reass { background: linear-gradient(var(--ink) 0 40px, var(--paper) 40px); }
   .reass-item { padding: 22px; }
-  .price-note li { align-items: flex-start; }
-  .price-note li .ic { margin-top: 3px; }
   .sec { padding: 80px 0; }
   .sec-head { grid-template-columns: 1fr; margin-bottom: 34px; }
   .h2 { font-size: 46px; }
@@ -592,3 +579,12 @@ main { position: relative; }
   .reviews { grid-template-columns: 1fr; }
   .review:nth-child(2) { display: none; }
 }
+
+/* Version publique : trois engagements confirmés sur toute la largeur ; bloc véhicule à la hauteur de la photo. */
+@media (min-width: 1101px) { .reass-card:has(> li:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.veh-txt ul { grid-template-columns: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.veh-txt li { padding: 0; border: 0; }
+.veh-txt li::before { display: none; }
+.veh-txt { align-self: stretch; }
+.veh-txt li a { padding: 8px 13px; border: 1px solid var(--line-d); border-radius: 999px; color: #fff; font-size: 14px; line-height: 1.2; text-decoration: none; }
+.veh-txt li a:hover { border-color: var(--o); color: var(--o); }

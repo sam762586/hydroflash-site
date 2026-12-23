@@ -44,3 +44,7 @@
 .on-dark .tf-maj td { color: var(--o); }
 .on-dark .tf-maj tr:first-child td { color: var(--grey-d); }
 .on-dark .tf-maj th, .on-dark .tf-maj td { border-bottom-color: var(--line-d); }
+.repli .tf-ex { margin-top: 16px; }
+.tf-ttc i { font-style: normal; }
+#t-maj + .lead { margin-top: 20px; }
+.tf-tab .tbc { white-space: normal; }

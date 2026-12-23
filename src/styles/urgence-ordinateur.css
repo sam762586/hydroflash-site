@@ -110,7 +110,9 @@
 .uc--a .picto { width: 72px; height: 72px; }
 .uc--a h3 { font-size: clamp(36px, 3.4vw, 50px); font-weight: var(--w-black); font-stretch: var(--cond-x); }
 .uc--a .ar, .uc--f .ar { background: var(--o); color: var(--ink2); }
-.uc-ill { display: block; width: 100%; height: auto; margin-top: 22px; border-radius: 16px; }
+.uc-fig { position: relative; display: block; margin-top: 22px; }
+.uc-ill { display: block; width: 100%; height: auto; border-radius: 16px; }
+.uc-leg { position: absolute; right: 10px; bottom: 10px; padding: 5px 8px; border-radius: 6px; background: rgba(13, 15, 18, .86); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #D8DBE0; }
 .uc--b { grid-column: 6 / 10; }
 .uc--c { grid-column: 10 / 13; }
 .uc--c a { background: var(--o); }
@@ -126,16 +128,6 @@
 /* ---------- 5. PRIX + 6. ZONE (carte de principe + vérificateur) ---------- */
 .u-duo-band { background: var(--mist); padding: 96px 0; position: relative; }
 .u-duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px; }
-.u-price { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 64px; align-items: start; }
-.u-price .h2 { margin-top: 22px; max-width: 11em; }
-.u-ticket { padding: 4px 26px; border-radius: 24px; background: #fff; box-shadow: 0 0 0 1px rgba(14, 15, 18, .06); }
-.u-ticket li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; padding: 19px 0; border-bottom: 1px dashed #C9CDD3; font-size: 18px; font-weight: 600; }
-.u-ticket li:last-child { border-bottom: 0; }
-.u-ticket .ic { width: 22px; height: 22px; color: var(--o-text); }
-.u-ticket .tbc { font-size: 13px; font-weight: 500; justify-self: end; color: var(--grey); }
-.u-ticket .u-ok { justify-self: end; padding: 5px 12px; border-radius: 999px; background: var(--o); color: var(--ink2); font: 600 13px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; }
-.u-rule { margin-top: 22px; display: flex; gap: 12px; align-items: flex-start; font-size: 16px; color: var(--grey); }
-.u-rule::before { content: ""; width: 26px; height: 4px; margin-top: 10px; background: var(--o); border-radius: 2px; flex: none; }
 .u-zone { scroll-margin-top: 110px; }
 .u-zone .zone-txt { padding: 56px 52px; }
 
@@ -181,7 +173,6 @@
   .u-rappel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .u-rp-head, .u-rp-btn, .u-rappel .rgpd, .u-rappel .form-msg { grid-column: 1 / -1; }
   .u-visual { bottom: 342px; }
-  .u-price { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
   .u-grid { grid-template-columns: minmax(0, 1fr); }
@@ -207,3 +198,13 @@
   .u-bento { grid-template-columns: minmax(0, 1fr); }
   .u-bento .uc { grid-column: auto; grid-row: auto; }
 }
+
+/* ——— Résumé des trois formules ——— */
+.u-fm { padding-top: 0; }
+.u-fm-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 20px 48px; padding: 30px 34px; border: 2px solid var(--ink2); border-radius: 26px; }
+.u-fm h2 { font-size: 26px; font-weight: var(--w-heavy); font-stretch: var(--cond); line-height: 1.08; }
+.u-fm p { margin-top: 10px; max-width: 46em; color: var(--grey); font-size: 16.5px; line-height: 1.5; }
+.u-fm strong { color: var(--ink2); }
+.u-fm-l { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 16.5px; line-height: 1.45; }
+.u-fm .u-fm-n { font-size: 15px; }
+@media (max-width: 900px) { .u-fm-in { grid-template-columns: minmax(0, 1fr); } .u-fm .btn { justify-self: start; } }

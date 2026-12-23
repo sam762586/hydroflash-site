@@ -101,7 +101,7 @@ const avecFormules = prixFormules('a') !== null;
                   <td class="tf-u">{p.unite}</td>
                   {[{ v: p.a, l: 'Zone A' }, { v: p.b, l: 'Zone B' }].map((z) => (
                     <td class="tf-p" data-l={z.l}>
-                      {z.v === null ? 'Sur devis' : <>{eur(ttc(z.v, tauxParticulier(p)))} TTC<span class="tf-ttc"> · TVA {tauxParticulier(p)}&nbsp;%</span></>}
+                      {z.v === null ? 'Sur devis' : <>{eur(ttc(z.v, tauxParticulier(p)))} TTC<span class="tf-ttc"><i> · </i>TVA {tauxParticulier(p)}&nbsp;%</span></>}
                     </td>
                   ))}
                 </tr>
@@ -137,25 +137,22 @@ const avecFormules = prixFormules('a') !== null;
             ))}
           </tbody>
         </table>
+        <details class="repli">
+          <summary>Voir un exemple à trois moments<span class="tog" aria-hidden="true"></span></summary>
+          <div>
+            <p>{exemple.nom}, en zone A ({t.zones[0].libelle}), déplacement et première heure inclus{tauxParticulier(exemple) === t.tvaReduitePct ? ', chez un particulier dont le logement a plus de deux ans' : ''}.</p>
+            <ul class="tf-ex">
+            {['Mardi 14\u00a0h', 'Samedi 23\u00a0h', 'Dimanche 3\u00a0h du matin'].map((moment) => (
+              <li>
+                <b>{moment}</b>
+                <strong>{eur(ttc(exemple.a!, tauxParticulier(exemple)))} TTC</strong>
+                <span>Même prix, TVA {tauxParticulier(exemple)}&nbsp;% comprise.</span>
+              </li>
+            ))}
+          </ul>
+          </div>
+        </details>
       </div>
-    </div>
-  </section>
-
-  <section class="sec sec-sm" aria-labelledby="t-ex">
-    <div class="wrap">
-      <div class="c-head">
-        <div><p class="sec-label">Exemple</p><h2 class="h2" id="t-ex">Un cas concret, <em>à trois moments</em></h2></div>
-        <p class="lead">{exemple.nom}, en zone A ({t.zones[0].libelle}), déplacement et première heure inclus{tauxParticulier(exemple) === t.tvaReduitePct ? ', chez un particulier dont le logement a plus de deux ans' : ''}.</p>
-      </div>
-      <ul class="tf-ex">
-        {['Mardi 14\u00a0h', 'Samedi 23\u00a0h', 'Dimanche 3\u00a0h du matin'].map((moment) => (
-          <li>
-            <b>{moment}</b>
-            <strong>{eur(ttc(exemple.a!, tauxParticulier(exemple)))} TTC</strong>
-            <span>Même prix, TVA {tauxParticulier(exemple)}&nbsp;% comprise.</span>
-          </li>
-        ))}
-      </ul>
     </div>
   </section>
 

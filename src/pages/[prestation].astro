@@ -18,6 +18,13 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import SousHero from '../components/SousHero.astro';
+import sceneBouchon from '../assets/scenes3d/etape-1.webp';
+import sceneCurage from '../assets/scenes3d/etape-2.webp';
+import sceneCamera from '../assets/scenes3d/etape-3.webp';
+import sceneTartre from '../assets/scenes3d/detartrage.webp';
+import scenePompage from '../assets/scenes3d/pompage.webp';
+import sceneEntretien from '../assets/scenes3d/entretien.webp';
+import sceneRelevage from '../assets/scenes3d/relevage.webp';
 import Faq from '../components/Faq.astro';
 import ContactCta from '../components/ContactCta.astro';
 import Tbc from '../components/Tbc.astro';
@@ -84,14 +91,24 @@ const publics = (pourQui?.corps.match(/<li>[\s\S]*?<\/li>/g) ?? []).map((li) => 
   return { label, texte: (m?.[2] ?? '').trim(), picto };
 });
 
+/* ——— Haut de page : scène 3D de la prestation (illustration, jamais une intervention réelle) ——— */
+const scenes: Record<string, typeof sceneBouchon> = {
+  'debouchage-canalisation': sceneBouchon, 'curage-canalisation': sceneCurage, 'detartrage-canalisation': sceneTartre,
+  'inspection-camera-canalisation': sceneCamera, 'pompage-vidange': scenePompage,
+  'entretien-reseaux-assainissement': sceneEntretien, 'entretien-pompe-de-relevage': sceneRelevage,
+};
+
 /* ——— Visuel du bloc « Notre méthode » ——— */
-type Visuel = { illus?: { src: string; w: number; h: number }; photo?: typeof photoCanalisations; alt: string; legende: string };
+/* `reperes` : schéma numéroté, affiché en grand sous le texte, avec sa légende en vrai texte (lisible sur téléphone). */
+type Visuel = { illus?: { src: string; w: number; h: number }; photo?: typeof photoCanalisations; alt: string; legende: string; reperes?: string[] };
 const visuels: Record<string, Visuel> = {
-  'debouchage-canalisation': { illus: { src: '/img/illus/scene-debouchage-coupe.svg', w: 1400, h: 700 }, alt: 'Vue en coupe d\'un débouchage : un flexible descend par le regard de visite et une buse progresse dans la canalisation jusqu\'au bouchon.', legende: 'Illustration conceptuelle · débouchage vu en coupe' },
+  'debouchage-canalisation': { illus: { src: '/img/illus/scene-debouchage-coupe.svg', w: 1400, h: 700 }, alt: 'Vue en coupe d\'un débouchage : un flexible descend par le regard de visite et une buse progresse dans la canalisation jusqu\'au bouchon.', legende: 'Illustration conceptuelle · débouchage vu en coupe',
+    reperes: ['Véhicule d’intervention', 'Regard de visite', 'Canalisation', 'Buse de curage', 'Bouchon'] },
   'curage-canalisation': { illus: { src: '/img/illus/buse-haute-pression.svg', w: 800, h: 400 }, alt: 'Schéma d\'une buse de curage : les jets arrière font avancer la buse et nettoient la paroi, le jet avant attaque le bouchon.', legende: 'Illustration conceptuelle · buse de curage' },
   'detartrage-canalisation': { photo: photoCanalisations, alt: 'Canalisations apparentes le long d\'un mur carrelé.', legende: 'Photo d\'ambiance libre de droits' },
   'inspection-camera-canalisation': { illus: { src: '/img/illus/inspection-camera-vue.svg', w: 800, h: 500 }, alt: 'Vue de l\'intérieur d\'une canalisation telle que la montre une caméra d\'inspection, avec une zone à traiter entourée.', legende: 'Illustration conceptuelle · vue caméra' },
-  'pompage-vidange': { illus: { src: '/img/illus/scene-pompage-coupe.svg', w: 1400, h: 700 }, alt: 'Vue en coupe d\'un pompage : un flexible d\'aspiration descend dans un ouvrage enterré et aspire son contenu.', legende: 'Illustration conceptuelle · pompage vu en coupe' },
+  'pompage-vidange': { illus: { src: '/img/illus/scene-pompage-coupe.svg', w: 1400, h: 700 }, alt: 'Vue en coupe d\'un pompage : un flexible d\'aspiration descend dans un ouvrage enterré et aspire son contenu.', legende: 'Illustration conceptuelle · pompage vu en coupe',
+    reperes: ['Véhicule d’intervention', 'Flexible d’aspiration', 'Ouvrage à vider', 'Crépine d’aspiration'] },
   'entretien-reseaux-assainissement': { illus: { src: '/img/illus/coupe-avant-apres-curage.svg', w: 1200, h: 440 }, alt: 'Deux coupes de canalisation : avant, des dépôts réduisent le diamètre utile ; après nettoyage, la paroi est dégagée.', legende: 'Illustration conceptuelle · avant / après' },
 };
 const visuel = visuels[d.slug];
@@ -151,6 +168,7 @@ const nomService = svc?.titre ?? d.titreCourt;
     titreFin={d.h1b ? remplir(d.h1b) : undefined}
     intro={remplir(d.intro, true)}
     picto={d.picto}
+    scene={scenes[d.slug]}
   />
 
   {d.symptomes.length > 0 && (
@@ -176,7 +194,7 @@ const nomService = svc?.titre ?? d.titreCourt;
           <div class="prose pr-prose" set:html={methode.corps + autres.map((s) => `<h2 id="${s.id}">${s.titre}</h2>${s.corps}`).join('')} />
         </div>
         <aside class="pr-aside c-sticky" aria-label="Visuel et informations pratiques">
-          {visuel && (
+          {visuel && !visuel.reperes && (
             <figure class:list={['pr-fig', { 'pr-fig--photo': visuel.photo }]}>
               {visuel.illus && <img src={visuel.illus.src} alt={typo(visuel.alt)} width={visuel.illus.w} height={visuel.illus.h} loading="lazy" decoding="async" />}
               {visuel.photo && <Image src={visuel.photo} alt={typo(visuel.alt)} widths={[480, 720, 960]} sizes="(min-width: 1101px) 40vw, (min-width: 701px) 90vw, 100vw" loading="lazy" />}
@@ -192,6 +210,17 @@ const nomService = svc?.titre ?? d.titreCourt;
           </div>
         </aside>
       </div>
+      {visuel?.reperes && visuel.illus && (
+        <div class="wrap">
+          <figure class="pr-fig pr-schema reveal">
+            <img src={visuel.illus.src} alt={typo(visuel.alt)} width={visuel.illus.w} height={visuel.illus.h} loading="lazy" decoding="async" />
+            <figcaption>
+              <ol class="pr-reperes">{visuel.reperes.map((r) => <li>{typo(r)}</li>)}</ol>
+              <span>{typo(visuel.legende)}</span>
+            </figcaption>
+          </figure>
+        </div>
+      )}
     </section>
   )}
 
