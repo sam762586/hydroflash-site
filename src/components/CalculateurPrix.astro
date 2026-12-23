@@ -120,6 +120,7 @@ const tel = e.telephone.affiche.replace(/ /g, ' ');
           <div><dt>Horaires</dt><dd>Même prix jour et nuit, week-end et jours fériés</dd></div>
           <div><dt>Zone</dt><dd data-out="zone"></dd></div>
           <div><dt>Délai</dt><dd data-out="delai"></dd></div>
+          {e.principeFacturation && <div><dt>Règlement</dt><dd>{e.principeFacturation}</dd></div>}
           <div><dt>Compris</dt><dd data-out="detail"></dd></div>
         </dl>
         <MentionPrix classe="calc-regle" />

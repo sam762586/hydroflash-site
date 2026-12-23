@@ -3,6 +3,7 @@
 import Base from '../../layouts/Base.astro';
 import SousHero from '../../components/SousHero.astro';
 import ContactCta from '../../components/ContactCta.astro';
+import sceneConduite from '../../assets/scenes3d/etape-0.webp';
 import { FEUILLE_CONTENU } from '../../lib/feuilles';
 import { services } from '../../data/services';
 import { entreprise as e } from '../../data/entreprise';
@@ -20,7 +21,7 @@ import { schemaEntreprise } from '../../lib/schema';
     titre="Du débouchage au pompage,"
     titreFin="toute la chaîne de l'assainissement."
     intro="Un seul interlocuteur pour vos canalisations et réseaux d'assainissement : nous identifions l'origine du problème et choisissons la technique adaptée, pour les particuliers comme pour les professionnels et les syndics."
-    picto="entretien"
+    scene={sceneConduite}
   />
 
   <section class="sec sec-sm" aria-labelledby="t-liste">
@@ -31,9 +32,12 @@ import { schemaEntreprise } from '../../lib/schema';
       </div>
       <ul class="cards cards-3">
         {services.map((s) => (
-          <li class="li-c"><a class="card" href={s.url}>
+          <li class="li-c"><a class:list={['card', { 'card--o': s.slug === 'entretien' }]} href={s.url}>
             <span class="num">{s.numero}</span>
-            <img src={`/img/pictos/${s.picto}-noir.svg`} alt="" width="48" height="48" loading="lazy" />
+            <picture>
+              {s.slug === 'entretien' && <source media="(min-width: 701px)" srcset={`/img/pictos/${s.picto}-sur-orange.svg`} />}
+              <img src={`/img/pictos/${s.picto}-noir.svg`} alt="" width="48" height="48" loading="lazy" />
+            </picture>
             <h3>{s.titre}</h3>
             <p>{s.resume}</p>
             <span class="go">Découvrir <svg class="ic" aria-hidden="true"><use href="#i-ar"/></svg></span>

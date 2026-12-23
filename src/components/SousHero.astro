@@ -1,18 +1,26 @@
 ---
 /** En-tête des pages intérieures (prestations, zones, contact, à propos, légales…).
  *  Ordinateur : bandeau sombre style C (fil d'Ariane, surtitre mono, titre en deux tons, visuel à droite).
- *  Smartphone : bandeau sombre style A (titre condensé en capitales, gros bouton d'appel). */
+ *  Smartphone : bandeau sombre style A (titre condensé en capitales, gros bouton d'appel).
+ *  `scene` : illustration 3D (src/assets/scenes3d/) en fond, derrière un voile sombre ; remplace le pictogramme. */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
 import { entreprise as e } from '../data/entreprise';
 import Breadcrumb from './Breadcrumb.astro';
 interface Props {
   ariane: { label: string; href?: string }[];
   surtitre: string; titre: string; titreFin?: string; intro?: string;
   picto?: string; visuel?: { src: string; alt: string; w: number; h: number; legende?: string };
-  actions?: boolean; compact?: boolean;
+  scene?: ImageMetadata; actions?: boolean; compact?: boolean;
 }
-const { ariane, surtitre, titre, titreFin, intro, picto, visuel, actions = true, compact = false } = Astro.props;
+const { ariane, surtitre, titre, titreFin, intro, picto, visuel, scene, actions = true, compact = false } = Astro.props;
 ---
-<section class:list={['shero', { 'shero--compact': compact }]} aria-labelledby="h1">
+<section class:list={['shero', { 'shero--compact': compact, 'shero--scene': scene }]} aria-labelledby="h1">
+  {scene && (
+    <div class="shero-scene">
+      <Image src={scene} alt="" widths={[640, 960, 1280, 1600]} sizes="(max-width: 700px) 160vw, 75vw" format="webp" quality={64} loading="eager" fetchpriority="high" />
+    </div>
+  )}
   <div class="wrap shero-grid">
     <div class="shero-txt">
       <Breadcrumb items={ariane} />
@@ -27,7 +35,7 @@ const { ariane, surtitre, titre, titreFin, intro, picto, visuel, actions = true,
       )}
       {actions && <p class="shero-micro"><span>Intervention {e.disponibilite.court}</span><span>Tarif annoncé avant déplacement</span><span>{e.zone.libelle}</span></p>}
     </div>
-    {(visuel || picto) && (
+    {!scene && (visuel || picto) && (
       <div class="shero-vis d-only" aria-hidden={visuel ? undefined : 'true'}>
         {visuel ? (
           <figure><img src={visuel.src} alt={visuel.alt} width={visuel.w} height={visuel.h} fetchpriority="high" />{visuel.legende && <figcaption class="mono">{visuel.legende}</figcaption>}</figure>
@@ -37,4 +45,5 @@ const { ariane, surtitre, titre, titreFin, intro, picto, visuel, actions = true,
       </div>
     )}
   </div>
+  {scene && <p class="shero-leg mono">Illustration 3D</p>}
 </section>

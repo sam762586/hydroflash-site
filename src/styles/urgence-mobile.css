@@ -125,17 +125,6 @@
 
 /* ---------- 5. PRIX (gris) + 6. ZONE (noir pointillé) ---------- */
 .u-duo-band > .wrap { padding: 0; }
-.u-price { background: var(--mist); padding: 32px var(--pad); }
-.u-price .h2 { font-size: 36px; margin-bottom: 18px; }
-.u-ticket { background: var(--ink2); color: #fff; border-radius: var(--radius); padding: 4px 16px 6px; border-top: 6px solid var(--o); }
-.u-ticket li { position: relative; display: block; padding: 11px 0 11px 22px; border-bottom: 1px solid var(--line-k); font-size: 17px; font-weight: 600; line-height: 1.4; }
-.u-ticket li:last-child { border-bottom: 0; }
-.u-ticket li::before { content: ""; position: absolute; left: 2px; top: 19px; width: 9px; height: 9px; background: var(--o); transform: rotate(45deg); }
-.u-ticket .ic { display: none; }
-.u-ticket .tbc { margin-left: 6px; }
-.u-ticket .u-ok { margin-left: 6px; color: var(--o); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
-.u-rule { display: flex; gap: 12px; align-items: center; margin-top: 16px; font-size: 16px; font-weight: 700; line-height: 1.35; }
-.u-rule::before { content: "!"; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--o); color: var(--ink2); display: grid; place-items: center; font-weight: 900; font-size: 16px; }
 .u-zone { padding: 32px var(--pad); color: #fff; background: radial-gradient(circle, #23272E 1.6px, transparent 1.8px) 0 0 / 22px 22px, var(--ink0); }
 .u-zone .h2 { font-size: 37px; }
 .u-zone .zmap { width: 84%; margin-inline: auto; }
@@ -171,3 +160,11 @@
   .u-call .l1 { font-size: 21px; }
   .u-cta .cta-txt .h2 { font-size: 44px; }
 }
+
+/* ——— Résumé des trois formules ——— */
+.u-fm { padding-top: 0; }
+.u-fm-in { display: grid; gap: 16px; padding: 20px 16px; border: 2px solid var(--ink2); border-radius: var(--radius); }
+.u-fm h2 { font: 900 24px/1.02 var(--f-display); font-stretch: 75%; text-transform: uppercase; }
+.u-fm p { margin-top: 8px; color: var(--grey); font-size: 16px; line-height: 1.5; }
+.u-fm strong { color: var(--ink2); }
+.u-fm .btn { width: 100%; }

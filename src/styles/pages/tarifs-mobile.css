@@ -38,3 +38,11 @@
 .on-dark .tf-maj td { color: var(--o); }
 .on-dark .tf-maj tr:first-child td { color: var(--grey-d); }
 .on-dark .tf-maj tr { border-bottom-color: var(--line-d); }
+.repli .tf-ex { margin-top: 12px; }
+/* Prix des deux zones côte à côte. */
+.tf-tab tbody tr:not(.tf-cat) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
+.tf-tab tbody tr:not(.tf-cat) > :is(th, .tf-u) { grid-column: 1 / -1; }
+.tf-tab .tf-p::before { content: attr(data-l); display: block; font-size: 13.5px; }
+.tf-tab .tf-ttc { margin-left: 5px; font-size: 12.5px; white-space: nowrap; }
+.tf-tab .tf-ttc i { display: none; }
+#t-maj + .lead { margin-top: 14px; }

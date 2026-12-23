@@ -50,6 +50,7 @@ const ecoDe = (p: NonNullable<typeof A>, cle: string) => cle === 'serenite' && p
         <p class="lead">Les trois formules débouchent votre canalisation. Elles diffèrent par ce que nous vérifions et ce que nous faisons en plus.</p>
       </div>
 
+      <p class="fm-glisse m-only">Faites glisser pour comparer les trois formules <svg class="ic" aria-hidden="true"><use href="#i-ar"/></svg></p>
       <ul class="fm-grid reveal">
         {formules.map((f) => (
           <li class:list={['fm', `fm--${f.cle}`]}>
@@ -95,11 +96,16 @@ const ecoDe = (p: NonNullable<typeof A>, cle: string) => cle === 'serenite' && p
         <li>Prix TTC des particuliers. {tva}</li>
         {A.separementConfort && A.economieConfort > 0 && <li><strong>Séparément, Confort</strong>&nbsp;: {T.separementConfort} (passage caméra seul&nbsp;: {eur(camSeuleA!)}&nbsp;TTC), en zone&nbsp;A{B && !B.separementConfort && <>&nbsp;; pas de comparaison en zone&nbsp;B</>}.</li>}
         {A.economie > 0 && <li><strong>Séparément{A.separementConfort && A.economieConfort > 0 && <>, Sérénité</>}</strong>&nbsp;: {T.separement}{!memeEconomie && B && <> En zone&nbsp;B&nbsp;: {eur(B.separement.ttc)}&nbsp;TTC séparément, soit {eur(B.economie)} d’économie.</>}</li>}
-        <li>Garantie de la formule Sérénité, exclusions et cas des autres formules&nbsp;: <a href="/cgv/#article-7">article&nbsp;7 de nos conditions générales de vente</a>.</li>
-        {A.trappe && <li><strong>Option</strong>&nbsp;: trappe de visite PVC Ø&nbsp;100, fournie et posée si absente, {eur(A.trappe.ttc)}&nbsp;TTC, à ajouter à Essentiel ou Confort (offerte dans Sérénité si nécessaire).</li>}
-        {A.manuel && <li>Le débouchage manuel (pompette, furet), sans hydrocureur, reste au prix de la <a href="/tarifs/#t-grille">grille</a>&nbsp;: {eur(A.manuel.ttc)}&nbsp;TTC en zone&nbsp;A. Il n’entre pas dans les formules.</li>}
-        <li>{t.tarifsPro} <a href="/professionnels/#tarifs-pros">Voir les tarifs professionnels</a></li>
       </ul>
+      <details class="repli">
+        <summary>Garantie, option et autres cas<span class="tog" aria-hidden="true"></span></summary>
+        <ul class="fm-notes">
+          <li>Garantie de la formule Sérénité, exclusions et cas des autres formules&nbsp;: <a href="/cgv/#article-7">article&nbsp;7 de nos conditions générales de vente</a>.</li>
+          {A.trappe && <li><strong>Option</strong>&nbsp;: trappe de visite PVC Ø&nbsp;100, fournie et posée si absente, {eur(A.trappe.ttc)}&nbsp;TTC, à ajouter à Essentiel ou Confort (offerte dans Sérénité si nécessaire).</li>}
+          {A.manuel && <li>Le débouchage manuel (pompette, furet), sans hydrocureur, reste au prix de la <a href="/tarifs/#t-grille">grille</a>&nbsp;: {eur(A.manuel.ttc)}&nbsp;TTC en zone&nbsp;A. Il n’entre pas dans les formules.</li>}
+          <li>{t.tarifsPro} <a href="/professionnels/#tarifs-pros">Voir les tarifs professionnels</a></li>
+        </ul>
+      </details>
     </div>
   </section>
 )}

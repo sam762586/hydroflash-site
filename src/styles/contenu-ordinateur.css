@@ -127,3 +127,25 @@ a.card:hover .go .ic, a.card:focus-visible .go .ic { background: var(--o); color
   .cards-3 > li:last-child:nth-child(3n+1) > .card { grid-column: auto; }
   .c-sticky { position: static; }
 }
+
+/* ——— En-tête avec scène 3D (SousHero, propriété « scene ») : image à droite, voile sombre sous le texte ——— */
+.shero--scene::after { display: none; }
+.shero-scene { position: absolute; inset: 0 0 0 auto; width: 76%; }
+.shero-scene img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; }
+.shero-scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--ink) 0, rgba(14, 15, 18, .9) 22%, rgba(14, 15, 18, .72) 42%, rgba(14, 15, 18, .1) 66%, transparent 80%), linear-gradient(0deg, rgba(14, 15, 18, .5), transparent 30%); }
+.shero--scene .shero-grid { min-height: 520px; }
+.shero-leg { position: absolute; right: 18px; bottom: 14px; z-index: 1; padding: 6px 9px; border-radius: 6px; background: rgba(11, 12, 14, .78); color: #fff; font-size: 10.5px; }
+
+/* ——— Sept cartes : 2 + 3 + 2, sans carte isolée ——— */
+@media (min-width: 1101px) {
+  .cards-3:has(> li:nth-child(7):last-child) { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .cards-3:has(> li:nth-child(7):last-child) > li > .card { grid-column: span 4; }
+  .cards-3:has(> li:nth-child(7):last-child) > li:is(:nth-child(-n+2), :nth-child(n+6)) > .card { grid-column: span 6; }
+}
+@media (max-width: 1100px) {
+  .cards-3 > li:last-child:nth-child(7) > .card { grid-column: 1 / -1; }
+  .shero-scene { width: 70%; }
+  .shero-scene::after { background: linear-gradient(90deg, var(--ink) 0, rgba(14, 15, 18, .86) 45%, rgba(14, 15, 18, .55)); }
+}
+.card--o { background: var(--o); }
+.card--o p, .card--o .num { color: var(--ink2); }
