@@ -26,6 +26,7 @@ const etapes = [
     <div class="p3-voile"></div>
     <div class="p3-viseur" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="p3-orange"></div>
+    <div class="p3-outils"><a href="#engagements">Passer l'animation</a><small>Illustration 3D<span>, pas une intervention réelle</span></small></div>
     {etapes.map((s) => (
       <div class="p3-etape" data-p={s.p}>
         <Picture src={s.img} alt="" widths={[800, 1600]} sizes="100vw" formats={['webp']} quality={60} class="p3-img" loading="lazy" />
@@ -36,7 +37,6 @@ const etapes = [
       <div class="p3-bloc"><h2 class="h2">Ça s'écoule.</h2><p class="lead">Une évacuation bouchée&nbsp;? Décrivez-nous le problème.</p>
         <a class="btn btn-dark btn-xl" href={e.telephone.lien}>Appeler le {e.telephone.affiche.replace(/ /g, '\u00a0')}</a></div>
     </div>
-    <div class="p3-outils"><a href="#engagements">Passer l'animation</a><small>Illustration 3D<span>, pas une intervention réelle</span></small></div>
     <div class="p3-jauge" aria-hidden="true"><i></i></div>
   </div>
 </section>
