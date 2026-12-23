@@ -292,9 +292,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .communes li { padding: 3px 10px; border: 1px solid #4A4F57; border-radius: 999px; color: #D9DCE0; font-size: 16px; line-height: 1.3; }
 .rp-grp.is-hit .communes li { border-color: var(--o); color: #fff; }
 .zmap { margin-top: 16px; position: relative; }
-.zmap-crop { aspect-ratio: 112 / 82; overflow: hidden; border-radius: var(--radius); border: 1px solid var(--line-k); }
-.zmap-crop img { width: 100%; height: auto; margin-top: -9.5%; }
-.zmap figcaption { position: absolute; left: 8px; top: 8px; max-width: 62%; }
+/* Même carte que sur ordinateur, recadrée en hauteur sur les deux départements : les noms restent lisibles. */
+.zmap-crop { aspect-ratio: 142 / 178; overflow: hidden; border-radius: var(--radius); border: 1px solid var(--line-k); }
+.zmap-crop img { width: 146.48%; max-width: none; height: auto; margin: -1.4% 0 0 -42.25%; }
+.zmap figcaption { margin-top: 8px; }
 
 /* ---------- AVIS : un bandeau ---------- */
 .avis-sec .sec-head { margin-bottom: 14px; }

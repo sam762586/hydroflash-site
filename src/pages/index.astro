@@ -2,7 +2,9 @@
 /* ACCUEIL — portage du prototype validé (03_CONCEPTS/concept-final/index.html) :
    style C ≥ 701 px (ordinateur.css), style A ≤ 700 px (mobile.css).
    Règle : toute information non confirmée passe par <Tbc /> (préproduction) et le bloc est masqué en production. */
-import { Picture } from 'astro:assets';
+import { Image, Picture } from 'astro:assets';
+import sceneBuse from '../assets/scenes3d/buse.webp';
+import sceneVueCamera from '../assets/scenes3d/vue-camera.webp';
 import Base from '../layouts/Base.astro';
 import ContactCta from '../components/ContactCta.astro';
 import Tbc from '../components/Tbc.astro';
@@ -118,7 +120,7 @@ const nContact = num('contact');
       <div class="bento">
         <article class="svc svc--xl reveal">
           <div class="svc-top"><span class="mono idx">01<span class="idx-n"> — Débouchage</span></span><img class="picto" src="/img/pictos/debouchage-blanc.svg" alt="" width="80" height="80"></div>
-          <figure class="svc-ill"><img src="/img/illus/buse-haute-pression.svg" alt="Illustration conceptuelle : buse haute pression, jets arrière et jet avant d'attaque du bouchon" width="800" height="400" loading="lazy"></figure>
+          <figure class="svc-ill"><Image src={sceneBuse} alt="Conduite vue en coupe : une buse haute pression avance, ses jets arrière nettoient la paroi, son jet avant attaque le bouchon." widths={[640, 960, 1280, 1600]} sizes="(min-width: 1101px) 46vw, 92vw" format="webp" quality={76} loading="lazy" /><figcaption class="mono">Illustration 3D</figcaption></figure>
           <h3>Débouchage de canalisation</h3>
           <p class="svc-long">Évier, WC, douche, colonne ou branchement&nbsp;: nous localisons le bouchon et rétablissons l'écoulement.</p>
           <p class="svc-short">Évier, WC, douche, colonne, branchement.</p>
@@ -139,8 +141,8 @@ const nContact = num('contact');
         <article class="svc svc--f reveal">
           <div class="svc-top"><span class="mono idx">04<span class="idx-n"> — Passage caméra</span></span><img class="picto" src="/img/pictos/inspection-camera-blanc.svg" alt="" width="56" height="56"></div>
           <figure class="svc-screen">
-            <img src="/img/illus/inspection-camera-vue.svg" alt="Illustration conceptuelle : vue intérieure d'une canalisation filmée lors d'un passage caméra, zone à traiter repérée" width="800" height="500" loading="lazy">
-            <figcaption class="mono">Illustration conceptuelle · vue caméra</figcaption>
+            <Image src={sceneVueCamera} alt="Vue intérieure d'une canalisation lors d'un passage caméra : des racines entrent par un joint, la zone à traiter est entourée." widths={[480, 720, 960, 1280]} sizes="(min-width: 1101px) 32vw, 60vw" format="webp" quality={76} loading="lazy" />
+            <figcaption class="mono">Illustration 3D · vue caméra</figcaption>
           </figure>
           <h3>Passage caméra</h3>
           <p class="svc-long">Inspection caméra de la canalisation&nbsp;: nous localisons précisément le bouchon ou le défaut, vérifions l'état du réseau et contrôlons le résultat après curage.</p>
@@ -290,8 +292,8 @@ const nContact = num('contact');
           </div>
         </div>
         <figure class="zmap">
-          <div class="zmap-crop"><img src="/img/illus/carte-zone-76-27-sombre.svg" alt="Carte de principe de la zone d'intervention : la Seine-Maritime (76) au nord, l'Eure (27) au sud, avec les villes repères Le Havre, Fécamp, Dieppe, Rouen, Pont-Audemer, Louviers, Bernay, Évreux, Vernon et Gisors." width="1120" height="980" loading="lazy"></div>
-          <figcaption class="mono stamp">Carte de principe — contours simplifiés</figcaption>
+          <div class="zmap-crop"><img src="/img/illus/carte-zone-76-27-sombre.svg" alt="Carte de principe de la zone d'intervention : la Seine-Maritime (76) au nord, l'Eure (27) au sud, avec les villes repères Le Havre, Fécamp, Dieppe, Rouen, Pont-Audemer, Louviers, Bernay, Évreux, Vernon et Gisors. Un cercle entoure Rouen et 20 km autour." width="1120" height="980" loading="lazy"></div>
+          <figcaption class="mono stamp">Carte de principe — contours IGN simplifiés</figcaption>
         </figure>
       </div>
     </div>

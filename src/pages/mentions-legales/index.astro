@@ -11,7 +11,7 @@ import { entreprise as e } from '../../data/entreprise';
 import legalOrdi from '../../styles/pages/legal-ordinateur.css?url';
 import legalMobile from '../../styles/pages/legal-mobile.css?url';
 
-const MAJ = { iso: '2026-11-20', texte: '20 novembre 2026' };
+const MAJ = { iso: '2026-12-23', texte: '23 décembre 2026' };
 const site = e.siteUrl || SITE_URL;
 const domaine = new URL(site).host;
 type Ligne = { k: string; v: string | null; tbc?: string };
@@ -118,13 +118,13 @@ const sommaire = [
           <dt>Véhicule HYDROFLASH</dt>
           <dd>Photo et visuel de marquage fournis par HYDROFLASH. Le marquage du véhicule est à venir.</dd>
           <dt>Pictogrammes et illustrations</dt>
-          <dd>Créations vectorielles réalisées pour HYDROFLASH. Ce sont des schémas d'illustration, pas des représentations d'interventions réelles.</dd>
+          <dd>Créations vectorielles et images 3D réalisées pour HYDROFLASH. Ce sont des illustrations, pas des représentations d'interventions réelles.</dd>
           <dt>Polices de caractères</dt>
           <dd>Archivo (The Archivo Project Authors) et JetBrains Mono (The JetBrains Mono Project Authors), sous licence SIL Open Font License 1.1. Elles sont hébergées sur ce site&nbsp;: aucun service tiers n'est appelé pour les afficher.</dd>
           <dt>Communes et codes postaux</dt>
           <dd>Données de l'INSEE et de La Poste, via le paquet @etalab/decoupage-administratif (version 6.0.0), sous Licence Ouverte (Etalab).</dd>
           <dt>Carte de la zone d'intervention</dt>
-          <dd>Contours des départements simplifiés à partir du paquet @socialgouv/react-departements (version 3.0.0), sous licence Apache 2.0.</dd>
+          <dd>Contours des départements&nbsp;: IGN, ADMIN EXPRESS COG (édition 2018), sous Licence Ouverte (Etalab), simplifiés. Tracé de la Seine&nbsp;: Natural Earth (domaine public).</dd>
         </dl>
 
         <h2 id="donnees">Données personnelles et cookies</h2>
