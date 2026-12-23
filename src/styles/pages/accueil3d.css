@@ -53,7 +53,10 @@
 .p3-jauge i { display: block; height: 100%; background: #fff; transform: scaleY(0); transform-origin: top; }
 .p3-actif .p3-outils { inset: auto 0 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 0 max(40px, var(--pad)) 14px; background: none; opacity: 0; text-shadow: 0 1px 6px #000; }
 .p3-actif .p3-outils { z-index: 1; }
-.p3-actif .p3-outils:focus-within { opacity: 1 !important; }
+/* Atteint au clavier : pastille opaque en haut à droite, sans la mention, hors du texte d'accueil */
+.p3-actif .p3-outils:focus-within { inset: 0 0 auto; justify-content: flex-end; padding-block: 8px; opacity: 1 !important; }
+.p3-actif .p3-outils:focus-within a { padding-inline: 16px; border-radius: 99px; background: #14161A; }
+.p3-actif .p3-outils:focus-within small { display: none; }
 .p3-actif .p3-outils a { white-space: nowrap; display: inline-flex; align-items: center; min-height: 44px; color: #fff; font-weight: 650; font-size: 16px; text-underline-offset: 4px; }
 .p3-actif .p3-suite { display: flex; align-items: center; gap: 12px; margin-top: 24px; color: var(--grey-d); font-size: 16px; }
 .p3-suite::before { content: ""; width: 2px; height: 26px; background: linear-gradient(var(--o) 50%, rgba(255, 255, 255, .2) 50%); background-size: 100% 200%; animation: p3-coule 1.9s infinite; }
@@ -79,7 +82,7 @@
 .cp3-scene { position: relative; aspect-ratio: 4 / 3; }
 .cp3-scene::before { content: ""; position: absolute; left: 14%; right: 14%; bottom: 9%; height: 13%; background: radial-gradient(closest-side, rgba(20, 22, 26, .3), transparent); }
 .cp3-scene img, .cp3-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.cp3-scene img { mix-blend-mode: multiply; }
+.cp3-scene img { mix-blend-mode: multiply; filter: brightness(1.06); } /* le fond de l'image devient blanc, donc invisible */
 .cp3-scene canvas { visibility: hidden; cursor: grab; touch-action: pan-y; border-radius: 14px; }
 .cp3-scene canvas:active { cursor: grabbing; }
 .cp3-scene canvas:focus-visible { outline: 3px solid var(--o); outline-offset: 3px; }
@@ -119,6 +122,7 @@
   .p3-actif .p3-jauge { right: 6px; }
   .p3-actif .p3-outils { inset: 0 0 auto; padding: 8px 20px; }
   .p3-outils small { font-size: 13px; }
+  .p3-actif:has(.p3-outils a:focus) .hero-grid > :first-child > :first-child { visibility: hidden; } /* place pour le lien atteint au clavier */
   .p3-actif .p3-outils small span { display: none; }
   .p3-actif .p3-suite { margin-top: 16px; }
   .p3 ~ .reass { background: var(--o); }
@@ -135,7 +139,7 @@
 }
 @media (max-height: 520px) and (max-width: 900px) {
   .p3-actif .p3-outils { inset: 0 0 auto; padding-block: 4px; }
-  .p3-actif .p3-etape, .p3-actif .p3-fin { align-items: center; padding-block: 48px 82px; }
+  .p3-actif .p3-etape, .p3-actif .p3-fin { align-items: center; padding-block: 48px calc(82px + 100lvh - 100svh); }
   .p3-actif .p3-etape:not(.p3-fin) .p3-bloc { width: min(440px, 60%); padding: 14px 16px; border-radius: 8px; background: rgba(14, 15, 18, .8); }
   .p3-actif .p3-fin .btn { min-height: 48px; width: auto; }
 }

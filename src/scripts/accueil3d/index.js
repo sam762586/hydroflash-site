@@ -97,7 +97,7 @@ if (parcours && capable && !calme && !eco) {
 const bloc = document.querySelector('[data-coupe]');
 if (bloc && capable && !eco) { // en « animations réduites », elle reste proposée : rien n'y bouge sans un geste du visiteur
   const $ = (s) => bloc.querySelector(s), zone = $('canvas'), curseur = $('input'), etat = $('.cp3-etat');
-  let coupe = null, k = 1, kv = 1, ry = -1, rx = .3, vy = -1, touche = false, vu = false, prise = null, anime = false;
+  let coupe = null, k = 1, kv = 1, ry = -1, rx = .3, vy = -1, touche = false, vu = false, prise = null, anime = false, eveil = 0;
   const dire = () => {
     kv = 1 - curseur.value / 100; curseur.style.setProperty('--v', curseur.value + '%');
     const t = kv > .66 ? 'Avant : la section utile est réduite' : kv > .08 ? 'Pendant : les dépôts se décollent' : 'Après : la conduite retrouve son diamètre';
@@ -111,18 +111,20 @@ if (bloc && capable && !eco) { // en « animations réduites », elle reste prop
   zone.addEventListener('keydown', (e) => { const d = { ArrowLeft: -.15, ArrowRight: .15 }[e.key]; if (d) { ry += d; touche = true; e.preventDefault(); } });
   const tailler = () => coupe?.tailler(zone.clientWidth, zone.clientHeight, Math.min(devicePixelRatio || 1, 2));
   const boucle = (ms) => {
-    if (!vu || !coupe) { anime = false; return; }
+    if (!vu || !coupe || ms - eveil > 30000) { anime = false; return; } // repos après 30 s sans geste (batterie)
     k += (kv - k) * .09; if (Math.abs(kv - k) < .002) k = kv;
     if (!touche && !calme) ry = -1 + Math.sin(ms / 2600) * .22;
     vy += (ry - vy) * .14; coupe.groupe.rotation.set(rx, vy, 0); coupe.dessiner(k, calme ? 0 : ms / 1000);
     requestAnimationFrame(boucle);
   };
-  const reprendre = () => { if (coupe && vu && !anime) { anime = true; requestAnimationFrame(boucle); } };
+  const reprendre = () => { eveil = performance.now(); if (coupe && vu && !anime) { anime = true; requestAnimationFrame(boucle); } };
+  for (const x of ['pointerdown', 'pointermove', 'input', 'click', 'keydown']) bloc.addEventListener(x, reprendre);
+  addEventListener('scroll', reprendre, { passive: true });
   let charge = null;
   new IntersectionObserver(([e]) => {
     vu = e.isIntersecting; reprendre();
     if (vu) charge ??= import('./coupe.js').then(({ creerCoupe }) => { coupe = creerCoupe(zone); tailler(); dire(); bloc.classList.add('cp3-ok'); reprendre(); }).catch(() => {});
   }, { rootMargin: '300px' }).observe(bloc);
-  addEventListener('resize', tailler);
+  addEventListener('resize', () => { tailler(); reprendre(); });
   zone.addEventListener('webglcontextlost', () => { coupe = null; bloc.classList.remove('cp3-ok'); }); // retour à l'image fixe
 }
