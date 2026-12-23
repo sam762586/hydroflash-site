@@ -110,7 +110,9 @@
 .uc--a .picto { width: 72px; height: 72px; }
 .uc--a h3 { font-size: clamp(36px, 3.4vw, 50px); font-weight: var(--w-black); font-stretch: var(--cond-x); }
 .uc--a .ar, .uc--f .ar { background: var(--o); color: var(--ink2); }
-.uc-ill { display: block; width: 100%; height: auto; margin-top: 22px; border-radius: 16px; }
+.uc-fig { position: relative; display: block; margin-top: 22px; }
+.uc-ill { display: block; width: 100%; height: auto; border-radius: 16px; }
+.uc-leg { position: absolute; right: 12px; bottom: 10px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #D8DBE0; }
 .uc--b { grid-column: 6 / 10; }
 .uc--c { grid-column: 10 / 13; }
 .uc--c a { background: var(--o); }
@@ -203,4 +205,6 @@
 .u-fm h2 { font-size: 26px; font-weight: var(--w-heavy); font-stretch: var(--cond); line-height: 1.08; }
 .u-fm p { margin-top: 10px; max-width: 46em; color: var(--grey); font-size: 16.5px; line-height: 1.5; }
 .u-fm strong { color: var(--ink2); }
+.u-fm-l { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 16.5px; line-height: 1.45; }
+.u-fm .u-fm-n { font-size: 15px; }
 @media (max-width: 900px) { .u-fm-in { grid-template-columns: minmax(0, 1fr); } .u-fm .btn { justify-self: start; } }

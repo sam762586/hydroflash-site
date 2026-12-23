@@ -18,7 +18,7 @@ const { ariane, surtitre, titre, titreFin, intro, picto, visuel, scene, actions 
 <section class:list={['shero', { 'shero--compact': compact, 'shero--scene': scene }]} aria-labelledby="h1">
   {scene && (
     <div class="shero-scene">
-      <Image src={scene} alt="" widths={[640, 960, 1280, 1600]} sizes="(max-width: 700px) 160vw, 75vw" format="webp" quality={64} loading="eager" fetchpriority="high" />
+      <Image src={scene} alt="" widths={[640, 960, 1280, 1600]} sizes="(max-width: 700px) 80vw, 75vw" format="webp" quality={64} loading="eager" fetchpriority="high" />
     </div>
   )}
   <div class="wrap shero-grid">

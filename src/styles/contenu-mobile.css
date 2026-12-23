@@ -113,4 +113,4 @@
 .shero-leg { position: absolute; right: 12px; bottom: 8px; z-index: 1; font-size: 11px; color: #D8DBE0; }
 
 /* Téléphones très étroits : un mot long ne doit pas élargir la page. */
-@media (max-width: 340px) { .h2 { font-size: 30px !important; hyphens: auto; } main .wrap > * { min-width: 0; } }
+@media (max-width: 340px) { .h2 { font-size: 30px !important; } main .wrap > * { min-width: 0; } }

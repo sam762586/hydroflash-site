@@ -132,6 +132,6 @@
 /* Formules : trois cartes à faire glisser, la suivante dépasse toujours un peu. */
 .fm-glisse { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 15px; font-weight: 700; color: var(--grey); }
 .fm-glisse .ic { width: 18px; height: 18px; color: var(--o-text); }
-.fm-grid { grid-auto-flow: column; grid-auto-columns: 86%; margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); overscroll-behavior-x: contain; }
+.fm-grid { align-items: start; grid-auto-flow: column; grid-auto-columns: 86%; margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); overscroll-behavior-x: contain; }
 .fm-pts { align-content: start; }
 .fm { grid-template-rows: auto auto auto 1fr auto auto; scroll-snap-align: start; }

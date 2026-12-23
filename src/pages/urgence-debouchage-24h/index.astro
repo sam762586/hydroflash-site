@@ -9,7 +9,8 @@ import Breadcrumb from '../../components/Breadcrumb.astro';
 import Tbc from '../../components/Tbc.astro';
 import { FEUILLE_URGENCE, FEUILLE_BLOCS } from '../../lib/feuilles';
 import CalculateurPrix from '../../components/CalculateurPrix.astro';
-import { textesFormules as T } from '../../data/formules';
+import MentionPrix from '../../components/MentionPrix.astro';
+import { formules, textesFormules as T } from '../../data/formules';
 import { prixFormules } from '../../lib/formules';
 import { entreprise as e } from '../../data/entreprise';
 import { services } from '../../data/services';
@@ -128,7 +129,9 @@ const description = `WC qui déborde, canalisation bouchée ? Intervention ${e.d
         <div class="u-fm-in">
           <div>
             <h2 id="t-fm">Débouchage à l’hydrocureur&nbsp;: trois formules</h2>
+            <ul class="u-fm-l">{formules.map((f) => <li><strong>{f.nom}&nbsp;:</strong> {f.accroche.charAt(0).toLowerCase() + f.accroche.slice(1)}</li>)}</ul>
             <p><strong>{T.distanceTitre}</strong> {T.distance}</p>
+            <MentionPrix formules court classe="u-fm-n" />
           </div>
           <a class="btn btn-dark" href="/tarifs/#formules">Comparer les formules <svg class="ic" aria-hidden="true"><use href="#i-ar"/></svg></a>
         </div>
@@ -167,7 +170,7 @@ const description = `WC qui déborde, canalisation bouchée ? Intervention ${e.d
       </div>
       <ul class="u-bento">
         <li class="uc uc--a"><a href={svc.debouchage.url}>
-          <span class="uc-top"><span class="mono uc-i">U—01</span><img class="picto" src="/img/pictos/debouchage-blanc.svg" alt="" width="56" height="56"></span><img class="uc-ill" src="/img/illus/scene-debouchage-coupe.svg" alt="" width="1400" height="700" loading="lazy">
+          <span class="uc-top"><span class="mono uc-i">U—01</span><img class="picto" src="/img/pictos/debouchage-blanc.svg" alt="" width="56" height="56"></span><span class="uc-fig"><img class="uc-ill" src="/img/illus/scene-debouchage.svg" alt="" width="1400" height="700" loading="lazy"><span class="uc-leg mono">Illustration conceptuelle</span></span>
           <h3>WC bouché ou qui déborde</h3>
           <span class="uc-to"><span class="uc-svc">Débouchage</span><span class="ar"><svg class="ic" aria-hidden="true"><use href="#i-ar"/></svg></span></span>
         </a></li>

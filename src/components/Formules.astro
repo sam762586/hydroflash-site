@@ -51,7 +51,7 @@ const ecoDe = (p: NonNullable<typeof A>, cle: string) => cle === 'serenite' && p
       </div>
 
       <p class="fm-glisse m-only">Faites glisser pour comparer les trois formules <svg class="ic" aria-hidden="true"><use href="#i-ar"/></svg></p>
-      <ul class="fm-grid reveal">
+      <ul class="fm-grid reveal" data-glisse aria-label="Les trois formules">
         {formules.map((f) => (
           <li class:list={['fm', `fm--${f.cle}`]}>
             <div class="fm-tete">

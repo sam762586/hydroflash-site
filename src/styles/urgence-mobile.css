@@ -113,7 +113,7 @@
 .uc a { display: grid; grid-template-columns: 36px minmax(0, 1fr) 44px; grid-template-areas: "pic t go" "pic to go"; gap: 2px 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line-k); color: #fff; text-decoration: none; }
 .uc:last-child a { border-bottom: 0; }
 .uc-top, .uc-to { display: contents; }
-.uc-i, .uc-ill { display: none; }
+.uc-i, .uc-fig { display: none; }
 .uc .picto { grid-area: pic; width: 36px; height: 36px; }
 .uc h3 { grid-area: t; align-self: end; font-size: 20px; line-height: 1.02; }
 .uc-sub { font: 600 16px/1.3 var(--f-text); text-transform: none; color: var(--grey-d); }
@@ -167,4 +167,6 @@
 .u-fm h2 { font: 900 24px/1.02 var(--f-display); font-stretch: 75%; text-transform: uppercase; }
 .u-fm p { margin-top: 8px; color: var(--grey); font-size: 16px; line-height: 1.5; }
 .u-fm strong { color: var(--ink2); }
+.u-fm-l { display: grid; gap: 4px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 16px; line-height: 1.45; }
+.u-fm .u-fm-n { font-size: 14.5px; }
 .u-fm .btn { width: 100%; }
