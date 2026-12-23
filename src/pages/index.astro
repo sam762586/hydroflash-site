@@ -10,6 +10,9 @@ import CalculateurPrix from '../components/CalculateurPrix.astro';
 import MentionPrix from '../components/MentionPrix.astro';
 import { mentionPrixCourte } from '../lib/prix';
 import Preuves from '../components/Preuves.astro';
+import Parcours3D from '../components/Parcours3D.astro';
+import Coupe3D from '../components/Coupe3D.astro';
+import accueil3d from '../styles/pages/accueil3d.css?url';
 import Trouvailles from '../components/Trouvailles.astro';
 import { FEUILLE_BLOCS } from '../lib/feuilles';
 import { trouvailles, TROUVAILLES_MIN } from '../data/trouvailles';
@@ -17,9 +20,6 @@ import { entreprise as e } from '../data/entreprise';
 import { services, nbPrestationsLettres } from '../data/services';
 import { schemaEntreprise } from '../lib/schema';
 import { PROD } from '../lib/env';
-import tunnelLumiere from '../assets/photos/tunnel-lumiere.webp';
-import grillesNuit from '../assets/photos/grilles-nuit.webp';
-import vehiculeDetoure from '../assets/photos/vehicule-marque-detoure.png';
 import vehiculeAtelier from '../assets/photos/vehicule-marque-atelier.jpg';
 
 const svc = Object.fromEntries(services.map((s) => [s.slug, s]));
@@ -43,25 +43,20 @@ const FORMATS = ['avif', 'webp'] as const;
 const avis = !PROD; // aucun avis réel connecté : section masquée en production (numérotation ajustée)
 const trouvaillesVisibles = trouvailles.length >= TROUVAILLES_MIN || !PROD;
 /** Numérotation des sections (02, 03…) calculée selon les sections réellement affichées. */
-const ordre = ['prix', 'services', 'apropos', 'methode', 'preuves', ...(trouvaillesVisibles ? ['trouvailles'] : []), 'zones', ...(avis ? ['avis'] : []), 'faq', 'contact'];
+const ordre = ['prix', 'services', 'curage', 'apropos', 'methode', 'preuves', ...(trouvaillesVisibles ? ['trouvailles'] : []), 'zones', ...(avis ? ['avis'] : []), 'faq', 'contact'];
 const num = (k: string) => String(ordre.indexOf(k) + 2).padStart(2, '0');
 const nFaq = num('faq');
 const nContact = num('contact');
-const altVehicule = `Véhicule d'intervention HYDROFLASH : pick-up orange à cabine simple et caisson à compartiments, avec le marquage HYDROFLASH et le ${e.telephone.affiche} (visuel du marquage à venir)`;
 ---
 <Base
   titre="Débouchage 24h/24 Seine-Maritime (76) et Eure (27) | HYDROFLASH"
   description={`Canalisation bouchée ? Débouchage, curage, détartrage, passage caméra et pompage ${e.disponibilite.libelle} en Seine-Maritime (76) et Eure (27). Appelez le ${e.telephone.affiche}.`}
   classeBody="p-home"
   jsonld={schemaEntreprise()}
-  feuilles={[FEUILLE_BLOCS]}
+  feuilles={[FEUILLE_BLOCS, { ordi: accueil3d, mobile: accueil3d }]}
 >
-  <!-- HERO -->
-  <section class="hero" aria-labelledby="h1">
-    <div class="hero-bg m-only" aria-hidden="true">
-      <Picture src={grillesNuit} alt="" widths={[480, 720, 960]} sizes="(max-width: 700px) 100vw, 1px" quality={42} formats={FORMATS} fallbackFormat="jpg" loading="eager" fetchpriority="high" />
-    </div>
-    <svg class="hero-flux m-only" viewBox="-1 -1 114 126" aria-hidden="true"><use href="#flux-outline"/></svg>
+  <!-- HERO : texte d'accueil, puis parcours 3D dans la conduite (images fixes sans 3D) -->
+  <Parcours3D>
     <div class="wrap hero-grid">
       <div class="hero-txt">
         <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Assainissement · Canalisations · <span class="eb-zone">{e.zone.libelle}</span></p>
@@ -83,27 +78,13 @@ const altVehicule = `Véhicule d'intervention HYDROFLASH : pick-up orange à cab
           <li><span class="pulse" aria-hidden="true"></span><span>Disponible <b>{nb(e.disponibilite.court)}</b></span></li>
           {devis && <li>Devis avant intervention{devis === 'tbc' && <> <Tbc /></>}</li>}
         </ul>
+        <p class="p3-suite">Faites défiler pour entrer dans la conduite</p>
       </div>
     </div>
-    <div class="hero-visual">
-      <figure class="pipe-frame d-only">
-        <Picture src={tunnelLumiere} alt="" widths={[480, 800, 1200]} sizes="(max-width: 700px) 1px, (max-width: 900px) 75vw, min(52vw, 800px)" formats={FORMATS} fallbackFormat="jpg" loading="eager" />
-        <figcaption class="mono">Photo d'ambiance · libre de droits</figcaption>
-      </figure>
-      <svg class="flux-svg d-only" viewBox="0 0 680 540" preserveAspectRatio="xMinYMin slice" aria-hidden="true">
-        <path class="pipe" d="M34,560 V320 A286,286 0 0 1 320,34 H720"/>
-        <path class="water" d="M34,560 V320 A286,286 0 0 1 320,34 H720"/>
-      </svg>
-      <div class="truck">
-        <Picture src={vehiculeDetoure} alt={altVehicule} widths={[480, 800, 1200, 1720]} sizes="(max-width: 700px) 104vw, (max-width: 900px) min(76vw, 640px), min(52vw, 900px)" formats={FORMATS} fallbackFormat="png" loading="eager" fetchpriority="high" />
-        <span class="ill-tag mono d-only">Véhicule HYDROFLASH — visuel du marquage à venir</span>
-      </div>
-    </div>
-    <p class="stamp hero-stamp m-only">Véhicule HYDROFLASH — visuel du marquage à venir · Fond&nbsp;: photo libre de droits</p>
-  </section>
+  </Parcours3D>
 
   <!-- RÉASSURANCE -->
-  <section class="reass" aria-labelledby="t-reass">
+  <section class="reass" id="engagements" aria-labelledby="t-reass">
     <div class="wrap">
       <h2 class="sr" id="t-reass">Nos engagements</h2>
       <ul class="reass-card">
@@ -203,6 +184,9 @@ const altVehicule = `Véhicule d'intervention HYDROFLASH : pick-up orange à cab
       </div>
     </div>
   </section>
+
+  <!-- CURAGE : conduite en coupe, avant / après -->
+  <Coupe3D numero={num('curage')} />
 
   <!-- SAVOIR-FAIRE -->
   <section class="sec about" id="apropos" aria-labelledby="t-about">

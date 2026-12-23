@@ -1,0 +1,26 @@
+---
+/** ACCUEIL — conduite en coupe à faire tourner, avec curseur avant/après curage. Sans 3D : image fixe, sans commandes. */
+import { Picture } from 'astro:assets';
+import image from '../assets/scenes3d/coupe.webp';
+const { numero } = Astro.props;
+---
+<section class="sec cp3" data-coupe aria-labelledby="t-coupe">
+  <div class="wrap cp3-in">
+    <div class="cp3-txt">
+      <p class="sec-label"><span class="sl-n">{numero} — </span>Le curage</p>
+      <h2 class="h2" id="t-coupe">Le curage, <em>avant et après.</em></h2>
+      <p class="lead">L'eau sous haute pression retire graisses, dépôts et sédiments&nbsp;: la conduite retrouve la place qu'elle avait perdue.</p>
+      <div class="cp3-cmd">
+        <p class="cp3-etat" aria-live="polite"></p>
+        <label for="curage3d">Déplacez le curseur, faites tourner la conduite</label>
+        <input id="curage3d" type="range" min="0" max="100" value="0">
+        <div class="cp3-bas"><button type="button" class="btn btn-line" data-k="0">Avant</button><button type="button" class="btn btn-line" data-k="100">Après</button></div>
+      </div>
+    </div>
+    <div class="cp3-scene">
+      <Picture src={image} alt="Illustration : conduite orange en coupe, tapissée de dépôts, avec un filet d'eau" widths={[600, 1200]} sizes="(max-width: 900px) 100vw, 55vw" formats={['webp']} loading="lazy" />
+      <canvas tabindex="0" role="img" aria-label="Conduite en coupe : faites-la tourner au doigt, à la souris ou avec les flèches gauche et droite"></canvas>
+      <small>Illustration 3D</small>
+    </div>
+  </div>
+</section>
