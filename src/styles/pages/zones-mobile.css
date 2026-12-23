@@ -6,7 +6,7 @@
 /* ——— Hub : panneau vérificateur + carte (fond noir A) ——— */
 .zh-sec { border-top: 1px solid var(--line-k); }
 .zh-sec .cp-form { margin-top: 4px; }
-.zh-sec .zmap figcaption { font-size: 11.5px; color: #fff; background: rgba(11, 12, 14, .82); padding: 5px 8px; border-left: 4px solid var(--o); }
+.zh-sec .zmap figcaption { font-size: 12px; color: var(--grey-d); }
 
 /* ——— Cartes départements ——— */
 .zdep { display: grid; border-top: 1px solid var(--line); }
@@ -31,8 +31,8 @@
 .zv .cp-call { padding: 0 14px; }
 .zv .h3 { font-size: 24px; margin-bottom: 14px; }
 .zmap-l { margin: 0; }
-.zmap-l-crop { aspect-ratio: 112 / 92; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--mist); }
-.zmap-l-crop img { width: 100%; height: auto; }
+.zmap-l-crop { aspect-ratio: 142 / 178; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--mist); }
+.zmap-l-crop img { width: 146.48%; max-width: none; height: auto; margin: -1.4% 0 0 -42.25%; }
 .zmap-l figcaption { margin-top: 8px; font-size: 13px; color: var(--grey); }
 
 /* Chiffres du territoire */

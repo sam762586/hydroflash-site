@@ -16,6 +16,9 @@
  * Les informations non confirmées n'apparaissent que via <Tbc /> (préproduction) et disparaissent en production. */
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
+import sceneBuse from '../assets/scenes3d/buse.webp';
+import sceneVueCamera from '../assets/scenes3d/vue-camera.webp';
+import sceneAvantApres from '../assets/scenes3d/avant-apres.webp';
 import Base from '../layouts/Base.astro';
 import SousHero from '../components/SousHero.astro';
 import sceneBouchon from '../assets/scenes3d/etape-1.webp';
@@ -100,16 +103,16 @@ const scenes: Record<string, typeof sceneBouchon> = {
 
 /* ——— Visuel du bloc « Notre méthode » ——— */
 /* `reperes` : schéma numéroté, affiché en grand sous le texte, avec sa légende en vrai texte (lisible sur téléphone). */
-type Visuel = { illus?: { src: string; w: number; h: number }; photo?: typeof photoCanalisations; alt: string; legende: string; reperes?: string[] };
+type Visuel = { illus?: { src: string; w: number; h: number }; photo?: typeof photoCanalisations; scene?: typeof sceneBuse; alt: string; legende: string; reperes?: string[] };
 const visuels: Record<string, Visuel> = {
   'debouchage-canalisation': { illus: { src: '/img/illus/scene-debouchage-coupe.svg', w: 1400, h: 700 }, alt: 'Vue en coupe d\'un débouchage : un flexible descend par le regard de visite et une buse progresse dans la canalisation jusqu\'au bouchon.', legende: 'Illustration conceptuelle · débouchage vu en coupe',
     reperes: ['Véhicule d’intervention', 'Regard de visite', 'Canalisation', 'Buse de curage', 'Bouchon'] },
-  'curage-canalisation': { illus: { src: '/img/illus/buse-haute-pression.svg', w: 800, h: 400 }, alt: 'Schéma d\'une buse de curage : les jets arrière font avancer la buse et nettoient la paroi, le jet avant attaque le bouchon.', legende: 'Illustration conceptuelle · buse de curage' },
+  'curage-canalisation': { scene: sceneBuse, alt: 'Conduite vue en coupe pendant un curage : les jets arrière font avancer la buse et nettoient la paroi, le jet avant attaque le bouchon.', legende: 'Illustration 3D · buse de curage' },
   'detartrage-canalisation': { photo: photoCanalisations, alt: 'Canalisations apparentes le long d\'un mur carrelé.', legende: 'Photo d\'ambiance libre de droits' },
-  'inspection-camera-canalisation': { illus: { src: '/img/illus/inspection-camera-vue.svg', w: 800, h: 500 }, alt: 'Vue de l\'intérieur d\'une canalisation telle que la montre une caméra d\'inspection, avec une zone à traiter entourée.', legende: 'Illustration conceptuelle · vue caméra' },
+  'inspection-camera-canalisation': { scene: sceneVueCamera, alt: 'Vue de l\'intérieur d\'une canalisation telle que la montre une caméra d\'inspection : des racines entrent par un joint, la zone à traiter est entourée.', legende: 'Illustration 3D · vue caméra' },
   'pompage-vidange': { illus: { src: '/img/illus/scene-pompage-coupe.svg', w: 1400, h: 700 }, alt: 'Vue en coupe d\'un pompage : un flexible d\'aspiration descend dans un ouvrage enterré et aspire son contenu.', legende: 'Illustration conceptuelle · pompage vu en coupe',
     reperes: ['Véhicule d’intervention', 'Flexible d’aspiration', 'Ouvrage à vider', 'Crépine d’aspiration'] },
-  'entretien-reseaux-assainissement': { illus: { src: '/img/illus/coupe-avant-apres-curage.svg', w: 1200, h: 440 }, alt: 'Deux coupes de canalisation : avant, des dépôts réduisent le diamètre utile ; après nettoyage, la paroi est dégagée.', legende: 'Illustration conceptuelle · avant / après' },
+  'entretien-reseaux-assainissement': { scene: sceneAvantApres, alt: 'Deux coupes de canalisation : avant, des dépôts réduisent le diamètre utile ; après curage, la paroi est dégagée et l\'eau s\'écoule.', legende: 'Illustration 3D · avant / après curage' },
 };
 const visuel = visuels[d.slug];
 
@@ -198,6 +201,7 @@ const nomService = svc?.titre ?? d.titreCourt;
             <figure class:list={['pr-fig', { 'pr-fig--photo': visuel.photo }]}>
               {visuel.illus && <img src={visuel.illus.src} alt={typo(visuel.alt)} width={visuel.illus.w} height={visuel.illus.h} loading="lazy" decoding="async" />}
               {visuel.photo && <Image src={visuel.photo} alt={typo(visuel.alt)} widths={[480, 720, 960]} sizes="(min-width: 1101px) 40vw, (min-width: 701px) 90vw, 100vw" loading="lazy" />}
+              {visuel.scene && <Image src={visuel.scene} alt={typo(visuel.alt)} widths={[480, 720, 960, 1280]} sizes="(min-width: 1101px) 40vw, (min-width: 701px) 90vw, 100vw" format="webp" quality={76} loading="lazy" />}
               <figcaption>{typo(visuel.legende)}</figcaption>
             </figure>
           )}

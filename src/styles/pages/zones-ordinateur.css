@@ -36,7 +36,7 @@
 .zv .h3 { font-size: 26px; }
 .zv .cp-form { margin-top: 18px; }
 .zmap-l { position: relative; margin: 0; }
-.zmap-l-crop { aspect-ratio: 112 / 92; overflow: hidden; border-radius: 28px; background: var(--mist); }
+.zmap-l-crop { aspect-ratio: 208 / 182; overflow: hidden; border-radius: 28px; background: var(--mist); }
 .zmap-l-crop img { width: 100%; height: auto; }
 .zmap-l figcaption { margin-top: 12px; font-size: 11px; color: var(--grey); }
 

@@ -127,7 +127,6 @@
 .u-duo-band > .wrap { padding: 0; }
 .u-zone { padding: 32px var(--pad); color: #fff; background: radial-gradient(circle, #23272E 1.6px, transparent 1.8px) 0 0 / 22px 22px, var(--ink0); }
 .u-zone .h2 { font-size: 37px; }
-.u-zone .zmap { width: 84%; margin-inline: auto; }
 .u-zone .rp-t { display: none; }
 .u-zone .communes li { padding: 3px 9px; }
 
