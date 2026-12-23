@@ -1,0 +1,43 @@
+---
+/** ACCUEIL — parcours dans la conduite (maquette validée par le client le 23/12/2026).
+ *  Contenu du bloc (slot) : le texte d'accueil, en défilement normal par-dessus la scène.
+ *  Sans JavaScript, sans WebGL, en « animations réduites » ou en économie de données : quatre images fixes, mêmes textes.
+ *  Script : src/scripts/accueil3d/ · Styles : src/styles/pages/accueil3d.css
+ *  Les images fixes sont tirées de la scène 3D elle-même : ILLUSTRATION, jamais une intervention réelle. */
+import { getImage, Picture } from 'astro:assets';
+import { entreprise as e } from '../data/entreprise';
+import e0 from '../assets/scenes3d/etape-0.webp';
+import e0m from '../assets/scenes3d/etape-0-m.webp';
+import e1 from '../assets/scenes3d/etape-1.webp';
+import e2 from '../assets/scenes3d/etape-2.webp';
+import e3 from '../assets/scenes3d/etape-3.webp';
+const [fond, fondM] = await Promise.all([getImage({ src: e0, format: 'webp', quality: 62 }), getImage({ src: e0m, format: 'webp', quality: 55 })]);
+const etapes = [
+  { p: '.17,.21,.27,.31', img: e1, titre: 'Le bouchon', texte: "Graisses, lingettes, dépôts : l'eau ne passe plus. Nous localisons le bouchon et rétablissons l'écoulement." },
+  { p: '.36,.4,.58,.63', img: e2, titre: 'La haute pression', texte: "L'eau sous haute pression décolle graisses, dépôts et sédiments, puis nettoie la paroi en profondeur." },
+  { p: '.69,.73,.84,.88', img: e3, titre: 'Le passage caméra', texte: "Nous vérifions l'état du réseau et contrôlons le résultat après curage." },
+];
+---
+<section class="hero p3" data-p3 aria-labelledby="h1">
+  <div class="p3-hero"><slot /></div>
+  <div class="p3-cadre">
+    <picture class="p3-fond"><source media="(max-width: 700px)" srcset={fondM.src} width="560" height="1212"><img src={fond.src} alt="" width="1600" height="1000" fetchpriority="high"></picture>
+    <canvas aria-hidden="true"></canvas>
+    <div class="p3-voile"></div>
+    <div class="p3-viseur" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="p3-orange"></div>
+    <div class="p3-outils"><a href="#engagements">Passer l'animation</a><small>Illustration 3D<span>, pas une intervention réelle</span></small></div>
+    {etapes.map((s) => (
+      <div class="p3-etape" data-p={s.p}>
+        <Picture src={s.img} alt="" widths={[800, 1600]} sizes="100vw" formats={['webp']} quality={60} class="p3-img" loading="lazy" />
+        <div class="p3-bloc"><h2 class="h2">{s.titre}</h2><p class="lead">{s.texte}</p></div>
+      </div>
+    ))}
+    <div class="p3-etape p3-fin" data-p=".94,.965,1,1">
+      <div class="p3-bloc"><h2 class="h2">Ça s'écoule.</h2><p class="lead">Une évacuation bouchée&nbsp;? Décrivez-nous le problème.</p>
+        <a class="btn btn-dark btn-xl" href={e.telephone.lien}>Appeler le {e.telephone.affiche.replace(/ /g, '\u00a0')}</a></div>
+    </div>
+    <div class="p3-jauge" aria-hidden="true"><i></i></div>
+  </div>
+</section>
+<script>import '../scripts/accueil3d/index.js';</script>
