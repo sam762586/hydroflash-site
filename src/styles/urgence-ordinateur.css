@@ -112,7 +112,7 @@
 .uc--a .ar, .uc--f .ar { background: var(--o); color: var(--ink2); }
 .uc-fig { position: relative; display: block; margin-top: 22px; }
 .uc-ill { display: block; width: 100%; height: auto; border-radius: 16px; }
-.uc-leg { position: absolute; right: 12px; bottom: 10px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #D8DBE0; }
+.uc-leg { position: absolute; right: 10px; bottom: 10px; padding: 5px 8px; border-radius: 6px; background: rgba(13, 15, 18, .86); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #D8DBE0; }
 .uc--b { grid-column: 6 / 10; }
 .uc--c { grid-column: 10 / 13; }
 .uc--c a { background: var(--o); }
