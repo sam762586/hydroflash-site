@@ -11,17 +11,16 @@ import { entreprise as e } from './entreprise';
 const mois = e.tarifs.formules.garantieMois;
 
 /** LIVRABLE DU CONTRÔLE CAMÉRA DE LA FORMULE CONFORT : source unique (liste de la formule, CGV art. 7.2).
- *  Audit du 07/12/2026 : la page annonçait « photos envoyées dès le lendemain », les CGV « la vidéo transmise ».
- *  Le format (photos ou vidéo) et le délai d'envoi ne sont pas tranchés : le texte s'en tient à ce qui est vrai
- *  dans les deux cas (des images, envoyées par e-mail, comme le dit l'art. 4.5 des CGV) et `aConfirmer` affiche
- *  l'étiquette « à confirmer » en préproduction. Une fois tranché : préciser `texte` et `cgv`, mettre
- *  `aConfirmer` à null, et reporter la formulation dans le logiciel de devis. */
+ *  Choix d'HYDROFLASH dans le logiciel de devis (textes version 3 du 04/12/2026, devis/formules.js) :
+ *  « photos envoyées dès le lendemain de l'intervention ». Le site reprend mot pour mot le texte du logiciel,
+ *  pour que la page et le devis signé disent la même chose. L'art. 7.2 des CGV parle « d'images » : il reste vrai
+ *  pour les devis plus anciens, signés quand la formule promettait une vidéo. */
 export const livrableConfort = {
   /** Ligne de la formule (page, devis). */
-  texte: 'Images du contrôle caméra transmises par e‑mail',
+  texte: 'Photos envoyées dès le lendemain de l’intervention',
   /** Groupe nominal repris dans les CGV (art. 7.2). */
   cgv: 'les images du contrôle caméra transmises par e-mail',
-  aConfirmer: 'photos ou vidéo, et délai d’envoi : à confirmer' as string | null,
+  aConfirmer: null as string | null,
 };
 
 export type CleFormule = 'essentiel' | 'confort' | 'serenite';
@@ -50,7 +49,7 @@ export const formules: Formule[] = [
       'Tout l’Essentiel',
       'Passage caméra sur le tronçon débouché (jusqu’à 30 m)',
       { texte: livrableConfort.texte, aConfirmer: livrableConfort.aConfirmer },
-      'Vous voyez l’état du tronçon, et nous vous signalons les défauts visibles',
+      'Vous savez si le bouchon risque de revenir, et pourquoi',
     ],
   },
   {
