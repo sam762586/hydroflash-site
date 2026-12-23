@@ -1,0 +1,24 @@
+# Récapitulatif mensuel des contacts venus du site, envoyé par e-mail à HYDROFLASH.
+# Le 1er du mois vers 7 h (heure de Paris), puis le 2 en secours si l'envoi du 1er a échoué :
+# le serveur n'envoie qu'une fois par mois (recap.php), le second appel ne fait rien si le premier a réussi.
+# Ce fichier ne met rien en ligne et n'utilise aucun secret.
+name: Récapitulatif mensuel des contacts
+
+on:
+  schedule:
+    - cron: '17 6 1,2 * *'   # heure UTC
+  workflow_dispatch:          # lancement manuel possible depuis l'onglet Actions
+
+permissions: {}
+
+jobs:
+  demander-le-recapitulatif:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Demander l'envoi au site
+        run: |
+          code=$(curl -sS -o reponse.json -w '%{http_code}' --retry 3 --retry-delay 20 --retry-all-errors \
+            -X POST https://hydroflash.fr/mesure/recap.php) || true
+          echo "Réponse du site : HTTP $code"; cat reponse.json 2>/dev/null; echo
+          test "$code" = "200"
